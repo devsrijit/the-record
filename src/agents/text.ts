@@ -33,6 +33,7 @@ Every page on this site is also available as plain Markdown: add \`.md\` to its 
 - [Overview of all eight entries](${absolute("/index.md")}): the results table, the cost on usefulness, the known limits and the method.
 - [Everything in one file](${absolute("/llms-full.txt")}): the overview and all eight writeups, concatenated.
 - [Results as JSON](${absolute("/data/results.json")}): attack counts, paired intervals and data prep throughput.
+- [Atom feed](${absolute("/feed.xml")}): titles, links, short summaries and updated dates for all eight entries.
 
 ## Fine-tuning entries (prompt injection)
 

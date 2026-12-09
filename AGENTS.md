@@ -28,3 +28,6 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Keep Atom serialization in `src/agents/feed.ts` and use existing entry metadata, so the feed and writeups cannot drift apart.
+- Keep content integrity tests in `src/test/` and exercise the XML route handlers, so missing entries in the actual responses fail the suite.

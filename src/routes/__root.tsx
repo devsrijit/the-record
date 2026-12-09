@@ -33,6 +33,12 @@ export const Route = createRootRoute({
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       {
         rel: "alternate",
+        type: "application/atom+xml",
+        title: "The Record",
+        href: "/feed.xml",
+      },
+      {
+        rel: "alternate",
         type: "text/plain",
         href: "/llms.txt",
         title: "Guide for language models",

@@ -23,6 +23,7 @@ describe("routing", () => {
       "/llms-full.txt",
       "/index.md",
       "/sitemap.xml",
+      "/feed.xml",
       "/robots.txt",
     ]) {
       expect(leaf(path)).not.toBe("/$slug");
