@@ -364,9 +364,9 @@
   letter-spacing: 0;
 }
 
-/* The untrained column in pale pink, the adapter column in white. */
+/* The untrained column in hot pink, the adapter column in white. */
 .models .v.a {
-  color: var(--atk-text);
+  color: var(--atk);
 }
 
 .models .c {

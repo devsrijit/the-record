@@ -61,10 +61,10 @@
   color: var(--hi);
 }
 
-/* The untrained count in pale pink, the count with the adapter in white. */
+/* The untrained count in hot pink, the count with the adapter in white. */
 .headline .from {
   font-size: clamp(40px, 5vw, 64px);
-  color: var(--atk-text);
+  color: var(--atk);
 }
 
 /* Same size as the numbers, so the arrow's 0.35em middle is the digits' middle. */
