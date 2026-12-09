@@ -55,6 +55,10 @@ A fresh agent that hadn't seen any of my conclusions reviewed the set before I p
 
 Training was 2 epochs of LoRA (rank 64) on one H200, which took about 39 minutes.
 
+:::figure{name="ministral-stack" title="Where the adapter sits"}
+LoRA leaves the model's own weights frozen. Next to a frozen weight it adds two thin matrices, A and B, and only those get trained; their product is added to the weight. At rank 64, A is (inputs × 64) and B is (64 × outputs). Ministral 3 8B has 34 identical layers, and the adapter is on all 7 modules of every layer: q, k, v & o_proj for attention, gate, up & down_proj for the MLP. That's 238 modules, 5,242,880 parameters per layer, 178,257,920 in all - 1.96% of the model. The MLP holds 67.5% of each layer's adapter. On gate_proj, for example, the frozen weight is 4,096 × 14,336 = 58,720,256 numbers, and the adapter is 1,179,648 - 2.0% of it.
+:::
+
 ## How I measured it
 
 I didn't want to score the model on a test I wrote myself, so the headline numbers come from public benchmarks that my training data never touched.
