@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { smoothstep } from "@/lib/math";
+import { onHashLinkClick } from "@/lib/scroll";
 
 export type RailItem = { id: string; label: string };
 
@@ -58,7 +59,12 @@ export function Rail({ items }: { items: readonly RailItem[] }) {
       onPointerLeave={() => magnify(null)}
     >
       {items.map((item, i) => (
-        <a key={item.id} href={`#${item.id}`} aria-current={i === current ? "true" : undefined}>
+        <a
+          key={item.id}
+          href={`#${item.id}`}
+          onClick={onHashLinkClick}
+          aria-current={i === current ? "true" : undefined}
+        >
           <span>{item.label}</span>
           <i />
         </a>

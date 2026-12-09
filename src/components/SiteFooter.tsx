@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
+import { onHomeSectionClick } from "@/lib/scroll";
 import { SITE } from "@/site";
 
 import { Ring } from "./Ring";
@@ -14,7 +15,12 @@ export function SiteFooter() {
         <h2>Every number on this page has a receipt.</h2>
         <p>The runs, the rules written before them, and the places where it still fails.</p>
         <div className="cta">
-          <Link to="/" hash="entries" className="pill white">
+          <Link
+            to="/"
+            hash="entries"
+            className="pill white"
+            onClick={onHomeSectionClick("entries")}
+          >
             Read the entries
           </Link>
           <a className="pill ghost" href="/llms.txt">

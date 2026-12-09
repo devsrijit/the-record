@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 
+import { onHashLinkClick, onHomeSectionClick } from "@/lib/scroll";
+
 import { Ring } from "./Ring";
 
 type NavItem = { href: string; label: string };
@@ -29,14 +31,14 @@ export function SiteHeader({ nav, controls }: SiteHeaderProps) {
       </Link>
       <nav className="site-nav" aria-label="Sections">
         {nav.map((item) => (
-          <a key={item.href} href={item.href}>
+          <a key={item.href} href={item.href} onClick={onHashLinkClick}>
             {item.label}
           </a>
         ))}
       </nav>
       <div className="header-end">
         {controls}
-        <Link to="/" hash="entries" className="pill white">
+        <Link to="/" hash="entries" className="pill white" onClick={onHomeSectionClick("entries")}>
           <span>
             Read the <span className="long">eight </span>entries
           </span>

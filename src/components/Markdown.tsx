@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { Fragment, jsx, jsxs } from "react/jsx-runtime";
 
 import { FigureSlot } from "@/figures/FigureSlot";
+import { onHashLinkClick } from "@/lib/scroll";
 
 /** Element names the content pipeline emits beyond plain HTML. */
 type RecordComponents = Partial<Components> & {
@@ -20,7 +21,11 @@ const components: RecordComponents = {
   a: ({ href, children }) => {
     const external = typeof href === "string" && /^https?:/.test(href);
     return (
-      <a href={href} {...(external ? { rel: "noreferrer" } : {})}>
+      <a
+        href={href}
+        {...(external ? { rel: "noreferrer" } : {})}
+        {...(href?.startsWith("#") ? { onClick: onHashLinkClick } : {})}
+      >
         {children}
       </a>
     );
