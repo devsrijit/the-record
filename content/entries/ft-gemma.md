@@ -55,6 +55,10 @@ I wanted the datasets to be perfect because expensive training runs on them. The
 
 Training was 2 epochs of LoRA (rank 64) on one H200, which took about 2 hours.
 
+:::figure{name="gemma-rhythm" title="Where the adapter sits"}
+Gemma 4 12B has 48 layers in a fixed rhythm: 5 sliding-window layers, which only read the last 1,024 tokens, then 1 global layer, which reads the whole context - 8 times over. The global layers are 5, 11, 17, 23, 29, 35, 41 & 47. The adapter (rank 64) is on every layer: q, k, v & o_proj for attention, gate, up & down_proj for the MLP. A global layer has a single key-value head & its key doubles as the value, so it has no v_proj - 6 adapted modules there, 7 everywhere else. 328 modules in all, 262,275,072 trainable parameters, 2.15% of the model.
+:::
+
 ## Result: protection
 
 | Check                                                                                                | Untrained    | With adapter |

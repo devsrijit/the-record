@@ -535,3 +535,182 @@
   line-height: 1.5;
   color: var(--soft);
 }
+
+/* ---------- Gemma's rhythm ---------- */
+
+.gr {
+  margin-top: 22px;
+}
+
+.gr svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;
+}
+
+.gr-row {
+  font: 400 11px var(--mono);
+  fill: var(--faint);
+}
+
+.gr-band {
+  fill: transparent;
+  transition: fill 160ms ease;
+}
+
+.gr-col[data-kind="global"] .gr-band {
+  fill: rgb(255 255 255 / 0.05);
+}
+
+.gr-col[data-hl] .gr-band {
+  fill: rgb(255 255 255 / 0.12);
+}
+
+.gr-mark {
+  fill: var(--hi);
+}
+
+.gr-pip {
+  fill: rgb(255 255 255 / 0.78);
+}
+
+.gr-col[data-kind="global"] .gr-pip {
+  fill: #fff;
+}
+
+.gr-pip.none,
+.gr-col[data-kind="global"] .gr-pip.none {
+  fill: none;
+  stroke: rgb(255 255 255 / 0.4);
+  stroke-width: 1px;
+  stroke-dasharray: 2 2;
+}
+
+/* Entrance, once: each layer rises in, left to right (stagger set per column). */
+.gr-col {
+  transition:
+    opacity 420ms var(--ease),
+    transform 420ms var(--ease);
+}
+
+.gr[data-seen="false"] .gr-col {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+.gr-key {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.85);
+}
+
+.gr-key.none {
+  background: none;
+  border: 1px dashed rgb(255 255 255 / 0.45);
+}
+
+.reach {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.reach-title {
+  font-size: 12.5px;
+  color: var(--soft);
+  margin-bottom: 12px;
+}
+
+.reach-row {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  align-items: center;
+  gap: 12px;
+  height: 22px;
+}
+
+.reach-name {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.reach-track {
+  position: relative;
+  height: 8px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.04);
+}
+
+.reach-bar {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.82);
+}
+
+/* The global reach does not end at the axis: fade it out past the edge. */
+.reach-bar.open {
+  background: linear-gradient(90deg, #fff 70%, rgb(255 255 255 / 0));
+  border-radius: 4px 0 0 4px;
+}
+
+.reach-val {
+  position: absolute;
+  top: 50%;
+  transform: translate(8px, -50%);
+  font: 400 11px var(--mono);
+  color: var(--hi);
+  white-space: nowrap;
+}
+
+.reach-row.axis {
+  height: 34px;
+  align-items: start;
+}
+
+.reach-row.axis .reach-track {
+  background: none;
+}
+
+.reach-tick {
+  position: absolute;
+  top: 2px;
+  transform: translateX(-50%);
+  font: 400 11px var(--mono);
+  color: var(--faint);
+}
+
+.reach-tick:first-child {
+  transform: none;
+}
+
+.reach-tick:nth-last-child(2) {
+  transform: translateX(-100%);
+}
+
+.reach-more {
+  position: absolute;
+  right: 0;
+  top: 20px;
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .reach-row {
+    grid-template-columns: 56px 1fr;
+  }
+
+  .reach-count {
+    display: none;
+  }
+
+  .reach-tick:nth-child(2),
+  .reach-tick:nth-child(4) {
+    display: none;
+  }
+}

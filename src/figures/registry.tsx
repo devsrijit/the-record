@@ -2,6 +2,7 @@ import type { ComponentType } from "react";
 
 import { CostIntervals } from "./CostIntervals";
 import { EpisodeMatrix } from "./EpisodeMatrix";
+import { GemmaRhythm } from "./GemmaRhythm";
 import { NemotronLayers } from "./NemotronLayers";
 import { SpeedLanes } from "./SpeedLanes";
 
@@ -20,6 +21,7 @@ export const FIGURES: Record<string, ComponentType<FigureProps>> = {
   "cost-mistral": (p) => <CostIntervals {...p} models={["mistral"]} />,
   "cost-nemotron": (p) => <CostIntervals {...p} models={["nemotron"]} />,
   "cost-gemma": (p) => <CostIntervals {...p} models={["gemma"]} />,
+  "gemma-rhythm": (p) => <GemmaRhythm {...p} />,
   "nemotron-layers": (p) => <NemotronLayers {...p} />,
   speed: (p) => <SpeedLanes {...p} />,
   "speed-opt-hf": (p) => <SpeedLanes {...p} focus="opt-hf" />,
