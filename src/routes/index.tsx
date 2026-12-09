@@ -1,25 +1,53 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { JsonLd } from "@/components/JsonLd";
+import { entries } from "@/content/entries";
+import { HomePage } from "@/home/HomePage";
+import { SITE, absolute } from "@/site";
+
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "The Record" },
-      { name: "description", content: "The Record — coming soon." },
-      { property: "og:title", content: "The Record" },
-      { property: "og:description", content: "The Record — coming soon." },
+      { title: `${SITE.name} · ${SITE.title}` },
+      { name: "description", content: SITE.description },
+      { property: "og:type", content: "website" },
+      { property: "og:title", content: SITE.title },
+      { property: "og:description", content: SITE.description },
+      { property: "og:url", content: absolute("/") },
+    ],
+    links: [
+      { rel: "canonical", href: absolute("/") },
+      {
+        rel: "alternate",
+        type: "text/markdown",
+        href: "/index.md",
+        title: "This page as Markdown",
+      },
     ],
   }),
-  component: Index,
+  component: Home,
 });
 
-function Index() {
+function Home() {
   return (
-    <main
-      className="flex min-h-screen flex-col items-center justify-center text-center font-serif"
-      style={{ backgroundColor: "#000" }}
-    >
-      <h1 className="text-5xl text-white">The Record</h1>
-      <p className="mt-4 text-lg text-neutral-400">Coming soon.</p>
-    </main>
+    <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: SITE.title,
+          description: SITE.description,
+          url: absolute("/"),
+          author: { "@type": "Person", name: SITE.author.name, url: SITE.author.url },
+          hasPart: entries.map((e) => ({
+            "@type": "TechArticle",
+            headline: e.title,
+            url: absolute(`/${e.slug}`),
+            description: e.summary,
+          })),
+        }}
+      />
+      <HomePage />
+    </>
   );
 }

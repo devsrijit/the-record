@@ -1,0 +1,15 @@
+/* The one stylesheet the root links. Partials are inlined at build time. */
+@import "@fontsource-variable/geist/wght.css";
+@import "@fontsource-variable/geist-mono/wght.css";
+@import "@fontsource-variable/newsreader/opsz.css";
+@import "@fontsource-variable/newsreader/opsz-italic.css";
+@import "@fontsource/space-mono/latin-400.css";
+
+@import "./tokens.css";
+@import "./base.css";
+@import "./chrome.css";
+@import "./article.css";
+@import "./home.css";
+@import "./entry.css";
+@import "../figures/figures.css";
+@import "../components/dial.css";

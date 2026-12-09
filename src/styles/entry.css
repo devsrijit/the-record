@@ -1,0 +1,187 @@
+/* A writeup page: a reading column with figures that break out to a wider measure. */
+
+.entry-page {
+  padding: 136px 0 0;
+}
+
+.entry-head {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 24px;
+  text-align: center;
+}
+
+.entry-head .track {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 500 13px var(--mono);
+  color: var(--soft);
+}
+
+.entry-head h1 {
+  font-family: var(--head);
+  font-weight: 400;
+  font-size: clamp(32px, 3.4vw, 48px);
+  line-height: 1.1;
+  letter-spacing: -0.018em;
+  color: var(--hi);
+  margin: 18px auto 0;
+  text-wrap: balance;
+}
+
+.entry-head .facts-line {
+  margin: 20px auto 0;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--muted);
+  text-wrap: balance;
+}
+
+.entry-head .facts-line b {
+  color: var(--soft);
+  font-weight: 400;
+}
+
+.headline {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 14px;
+  margin: 44px auto 0;
+  font-family: var(--num);
+  font-weight: var(--num-w);
+  letter-spacing: var(--num-tr);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--hi);
+}
+
+.headline .from {
+  font-size: clamp(40px, 5vw, 64px);
+  color: var(--atk-text);
+}
+
+.headline .arrow {
+  font-family: var(--sans);
+  font-size: 24px;
+  color: var(--faint);
+}
+
+.headline .to {
+  font-size: clamp(40px, 5vw, 64px);
+}
+
+.headline-label {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+  text-wrap: balance;
+}
+
+/* The body grid: text in the reading column, figures and tables wider. */
+.entry-body {
+  display: grid;
+  grid-template-columns:
+    [full-start] minmax(24px, 1fr)
+    [wide-start] minmax(0, 215px)
+    [text-start] min(570px, calc(100% - 48px))
+    [text-end] minmax(0, 215px)
+    [wide-end] minmax(24px, 1fr)
+    [full-end];
+  margin-top: 96px;
+}
+
+.entry-body > * {
+  grid-column: text;
+  min-width: 0;
+}
+
+.entry-body > .figure,
+.entry-body > .table-wrap {
+  grid-column: wide;
+  width: 100%;
+}
+
+.entry-body > .figure {
+  margin: 48px 0 56px;
+}
+
+.entry-body > .table-wrap table {
+  min-width: 520px;
+}
+
+.entry-more {
+  max-width: 1000px;
+  margin: 120px auto 0;
+  padding: 0 24px;
+}
+
+.entry-more h2 {
+  font-family: var(--head);
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 34px;
+  color: var(--hi);
+  margin: 0;
+}
+
+.agent-note {
+  max-width: 570px;
+  margin: 64px auto 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--muted);
+}
+
+.agent-note a {
+  color: var(--soft);
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.25);
+  text-underline-offset: 3px;
+}
+
+/* 404 and error pages. */
+.status-page {
+  min-height: 100svh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+}
+
+.status-page .status-code {
+  margin: 0;
+  font-family: var(--num);
+  font-size: 64px;
+  letter-spacing: var(--num-tr);
+  color: var(--atk-text);
+}
+
+.status-page h1 {
+  margin: 0;
+  font-family: var(--head);
+  font-weight: 400;
+  font-size: 34px;
+  color: var(--hi);
+}
+
+.status-page p {
+  margin: 0;
+  color: var(--soft);
+}
+
+.status-page .cta {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.foot code {
+  font: 400 12px var(--mono);
+  color: var(--soft);
+}

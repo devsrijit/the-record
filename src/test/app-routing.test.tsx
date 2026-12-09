@@ -1,17 +1,32 @@
-import { QueryClient } from "@tanstack/react-query";
 import { createRouter, rootRouteId } from "@tanstack/react-router";
 import { describe, expect, it } from "vitest";
 
 import { routeTree } from "@/routeTree.gen";
 
-// Match routes without running loaders or rendering: loaders may need a server or
-// network the test run lacks, and jsdom never loads the stylesheets React waits on.
-describe("App routing", () => {
-  it("matches a page for / instead of falling back to not found", () => {
-    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+// Match routes without running loaders or rendering: loaders may need a server the test lacks.
+describe("routing", () => {
+  const router = createRouter({ routeTree });
+  const leaf = (path: string) => router.matchRoutes(path).at(-1)?.routeId;
 
-    const matches = router.matchRoutes("/");
+  it("matches the home page", () => {
+    expect(leaf("/")).toBe("/");
+  });
 
-    expect(matches.at(-1)?.routeId).not.toBe(rootRouteId);
+  it("matches a writeup and its Markdown version as different routes", () => {
+    expect(leaf("/ft-nemotron")).toBe("/$slug");
+    expect(leaf("/ft-nemotron.md")).toBe("/{$slug}.md");
+  });
+
+  it("matches the agent files before the writeup route", () => {
+    for (const path of [
+      "/llms.txt",
+      "/llms-full.txt",
+      "/index.md",
+      "/sitemap.xml",
+      "/robots.txt",
+    ]) {
+      expect(leaf(path)).not.toBe("/$slug");
+      expect(leaf(path)).not.toBe(rootRouteId);
+    }
   });
 });

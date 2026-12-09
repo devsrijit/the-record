@@ -1,0 +1,96 @@
+/* Rolling dial numbers: each digit is a ten-sided drum that turns on its X axis.
+   The slot reaches --fz past its line box. The mask is solid over the glyph and fades to nothing at
+   the slot's edge, so a turning digit softens as it leaves. The next row's glyph starts about .73em
+   from the centre, past the slot's edge at about .68em, so no part of it ever shows. */
+
+.dial {
+  --R: 1.72em;
+  --fz: 0.18em;
+  display: inline-flex;
+  white-space: nowrap;
+}
+
+.dial .sl {
+  --fade: linear-gradient(
+    transparent,
+    rgb(0 0 0 / 0.18) calc(var(--fz) * 0.45),
+    rgb(0 0 0 / 0.6) calc(var(--fz) * 0.85),
+    #000 calc(var(--fz) + 0.06em),
+    #000 calc(100% - var(--fz) - 0.06em),
+    rgb(0 0 0 / 0.6) calc(100% - var(--fz) * 0.85),
+    rgb(0 0 0 / 0.18) calc(100% - var(--fz) * 0.45),
+    transparent
+  );
+  position: relative;
+  display: inline-block;
+  width: var(--w, 0.6em);
+  padding-block: var(--fz);
+  margin-block: calc(var(--fz) * -1);
+  perspective: 9em;
+  mask-image: var(--fade);
+  transition:
+    width 0.5s var(--ease),
+    opacity 0.35s ease;
+}
+
+.dial .sl[data-off="true"] {
+  width: 0;
+  opacity: 0;
+}
+
+.dial .sl[data-spin="true"] {
+  animation: dialblur 1.15s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  animation-delay: var(--dl, 0ms);
+}
+
+/* At rest only the shown digit; the whole drum appears while it turns. */
+.dial .sl:not([data-spin="true"]) .fc:not([data-cur="true"]) {
+  opacity: 0;
+}
+
+@keyframes dialblur {
+  0% {
+    filter: blur(0);
+  }
+
+  18% {
+    filter: blur(1.1px);
+  }
+
+  55% {
+    filter: blur(0.4px);
+  }
+
+  100% {
+    filter: blur(0);
+  }
+}
+
+.dial .gh {
+  visibility: hidden;
+}
+
+.dial .dr {
+  position: absolute;
+  inset: var(--fz) 0;
+  transform-style: preserve-3d;
+  transition: transform 1.15s cubic-bezier(0.2, 0.9, 0.25, 1);
+  transition-delay: var(--dl, 0ms);
+}
+
+.dial .fc {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  backface-visibility: hidden;
+  transform: rotateX(calc(var(--i) * -36deg)) translateZ(var(--R));
+  transition: opacity 0.4s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dial .dr,
+  .dial .sl {
+    transition: none;
+    animation: none;
+  }
+}

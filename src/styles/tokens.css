@@ -1,0 +1,47 @@
+:root {
+  /* Greys, from the brightest text down to the faintest. */
+  --hi: #f9f9f9;
+  --fg: #ededee;
+  --body: #b3b4bd;
+  --soft: #b9bac0;
+  --nav: #a9aab1;
+  --muted: #8a8b93;
+  --cap: #85878e;
+  --faint: #7a7c83;
+
+  --card: #0a0a0a;
+  --line: rgb(255 255 255 / 0.08);
+  --line2: rgb(255 255 255 / 0.14);
+
+  /* The accent means one thing on every page: the attack got through. */
+  --atk: #f45bb0;
+  --atk-text: #ff9fd2;
+  --atk-hl: #ffc2e3;
+  /* Channels for alpha: rgb(var(--atk-rgb) / 0.3). */
+  --atk-rgb: 244 91 176;
+  --atk-vivid: var(--atk-text);
+
+  --sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --mono: "Geist Mono Variable", ui-monospace, monospace;
+  --serif: "Newsreader Variable", Georgia, serif;
+  --num: "Space Mono", ui-monospace, monospace;
+  --num-w: 400;
+  --num-tr: -0.035em;
+  --head: var(--serif);
+
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --wrap: 1120px;
+  --gut: max(24px, calc((100vw - var(--wrap)) / 2));
+
+  /* Light only comes from the ring marks and the primary button. It falls off in soft layers. */
+  --halo-s:
+    0 0 1px rgb(255 255 255 / 0.85), 0 0 4px rgb(255 255 255 / 0.3),
+    0 0 10px rgb(255 255 255 / 0.14), 0 0 22px rgb(255 255 255 / 0.07),
+    0 0 44px rgb(255 255 255 / 0.035);
+}
+
+@supports (color: color(display-p3 1 0 0)) {
+  :root {
+    --atk-vivid: color(display-p3 1 0.55 0.8);
+  }
+}

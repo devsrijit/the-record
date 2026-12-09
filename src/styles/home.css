@@ -1,0 +1,381 @@
+/* The home page: the particle field, the hero, the three story cards and the article below. */
+
+/* Scroll snapping gives one stop each for the hero and the three cards; the article scrolls freely. */
+html:has(.home) {
+  scroll-snap-type: y mandatory;
+}
+
+.field-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100lvh;
+  display: block;
+  z-index: 0;
+}
+
+.hero {
+  position: relative;
+  z-index: 2;
+  height: 100svh;
+  min-height: 600px;
+  pointer-events: none;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.hero .head {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: clamp(108px, 15vh, 156px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 0 24px;
+}
+
+.hero h1 {
+  font-family: var(--head);
+  font-weight: 400;
+  font-size: clamp(34px, 3.75vw, 54px);
+  line-height: 1.08;
+  letter-spacing: -0.018em;
+  color: var(--hi);
+  margin: 0;
+  text-wrap: balance;
+  max-width: 16em;
+}
+
+.byline {
+  margin: 22px 0 0;
+  font-size: 14px;
+  line-height: 21px;
+  color: var(--soft);
+  max-width: 560px;
+  text-wrap: balance;
+}
+
+.byline b {
+  color: var(--hi);
+  font-weight: 400;
+}
+
+/* ---------- labels on the fork, placed by the field every frame ---------- */
+
+.stage {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.flab {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform, opacity;
+  text-align: center;
+  opacity: 0;
+}
+
+.flab .n {
+  display: block;
+  font-family: var(--num);
+  font-weight: var(--num-w);
+  letter-spacing: var(--num-tr);
+  font-size: 34px;
+  line-height: 1;
+  color: var(--hi);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.flab.side > span:not(.n) {
+  display: block;
+  margin-top: 7px;
+  font-size: 13px;
+  line-height: 17px;
+  color: var(--soft);
+  white-space: nowrap;
+}
+
+.flab.right .n {
+  color: var(--atk-vivid);
+}
+
+.flab.top {
+  white-space: nowrap;
+}
+
+.flab.top .state {
+  display: grid;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--hi);
+  letter-spacing: -0.01em;
+}
+
+.flab.top .state em {
+  grid-area: 1 / 1;
+  font-style: normal;
+  transition:
+    opacity 0.5s var(--ease),
+    filter 0.5s var(--ease),
+    transform 0.5s var(--ease);
+}
+
+.flab.top .state em:not([data-on="true"]) {
+  opacity: 0;
+  filter: blur(4px);
+  transform: translateY(5px);
+}
+
+.flab.top .sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 13px;
+  line-height: 17px;
+  color: var(--muted);
+}
+
+.flab.top .sub b {
+  color: var(--soft);
+  font-weight: 400;
+}
+
+/* ---------- story cards ---------- */
+
+.story {
+  position: relative;
+  z-index: 2;
+}
+
+.step {
+  height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: 0 var(--gut);
+  pointer-events: none;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.card {
+  pointer-events: auto;
+  width: min(420px, 100%);
+  background: rgb(10 10 10 / 0.82);
+  backdrop-filter: blur(16px);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 28px 28px 26px;
+}
+
+.card h2 {
+  font-family: var(--head);
+  font-weight: 400;
+  font-size: 28px;
+  line-height: 1.15;
+  letter-spacing: -0.012em;
+  color: var(--hi);
+  margin: 0;
+  text-wrap: balance;
+}
+
+.card p {
+  margin: 12px 0 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--body);
+  text-wrap: pretty;
+}
+
+.card p b {
+  color: var(--hi);
+  font-weight: 400;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.055);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  color: var(--soft);
+}
+
+.chip b {
+  font: 500 12px var(--mono);
+  color: var(--hi);
+}
+
+.chip .dot {
+  width: 6px;
+  height: 6px;
+}
+
+.meta {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 12.5px;
+  line-height: 18px;
+  color: var(--muted);
+}
+
+.meta b {
+  color: var(--soft);
+  font-weight: 400;
+}
+
+.stack {
+  margin-top: 20px;
+}
+
+.stack .bar {
+  display: flex;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  gap: 2px;
+}
+
+.stack .bar i {
+  display: block;
+  height: 100%;
+}
+
+.stack ul {
+  list-style: none;
+  margin: 14px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+}
+
+.stack li {
+  display: grid;
+  grid-template-columns: 10px 54px 1fr;
+  gap: 10px;
+  align-items: baseline;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--soft);
+}
+
+.stack li i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  transform: translateY(-1px);
+}
+
+.stack .c1 {
+  background: var(--atk);
+}
+
+.stack .c2 {
+  background: #fff;
+}
+
+.stack .c3 {
+  background: rgb(255 255 255 / 0.4);
+}
+
+.stack li b {
+  font: 400 12.5px var(--mono);
+  color: var(--hi);
+  text-align: right;
+}
+
+/* ---------- after the story: one tall snap area holds the article and the footer ---------- */
+
+.rest {
+  position: relative;
+  z-index: 3;
+}
+
+.fadein {
+  height: 40vh;
+  background: linear-gradient(transparent, #000);
+  pointer-events: none;
+}
+
+.snapzone {
+  background: #000;
+  scroll-snap-align: start;
+}
+
+.home-article {
+  position: relative;
+  background: #000;
+  padding: 112px 24px 0;
+}
+
+.home-article section {
+  scroll-margin-top: 96px;
+}
+
+@media (max-width: 820px) {
+  .step {
+    align-items: flex-end;
+    padding: 0 12px 14px;
+  }
+
+  .card {
+    padding: 22px 20px 20px;
+    border-radius: 18px;
+    background: rgb(10 10 10 / 0.88);
+  }
+
+  .card h2 {
+    font-size: 22px;
+  }
+
+  .card p {
+    font-size: 14px;
+    line-height: 20px;
+    margin-top: 10px;
+  }
+
+  .chips {
+    margin-top: 14px;
+  }
+
+  .meta {
+    margin-top: 14px;
+    padding-top: 12px;
+    font-size: 12px;
+    line-height: 17px;
+  }
+
+  .stack {
+    margin-top: 14px;
+  }
+
+  .flab .n {
+    font-size: 28px;
+  }
+}
+
+@media (max-width: 560px) {
+  .hero {
+    min-height: 620px;
+  }
+
+  .byline {
+    font-size: 13px;
+  }
+}
