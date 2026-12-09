@@ -61,10 +61,14 @@
   color: var(--hi);
 }
 
-/* Fine-tune entries: the untrained count in grey, what still gets through in hot pink. */
+/* Fine-tune entries: the untrained count in white, what still gets through in hot pink. */
 .headline .from {
   font-size: clamp(40px, 5vw, 64px);
   color: var(--muted);
+}
+
+.headline[data-kind="finetune"] .from {
+  color: var(--hi);
 }
 
 .headline[data-kind="finetune"] .to {
