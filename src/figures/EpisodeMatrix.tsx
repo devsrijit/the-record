@@ -1,6 +1,7 @@
 import {
   memo,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -222,13 +223,21 @@ const Grid = memo(function Grid({ layout, model, run, boxRef }: GridProps) {
       }
     }
     setHover(hit);
+  };
+
+  // Place the tip after React has written the new episode into it, so the clamp uses its
+  // real width. On the first show it jumps into place instead of gliding from the last spot.
+  const shown = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const was = shown.current;
+    shown.current = hover;
     const node = tip.current;
     const container = boxRef.current;
-    const dot = hit === null ? null : root.querySelector(`[data-i="${hit}"]`);
+    const dot = hover === null ? null : svg.current?.querySelector(`[data-i="${hover}"]`);
     if (!node || !container || !dot) return;
     const outer = container.getBoundingClientRect();
     const target = dot.getBoundingClientRect();
-    const first = node.dataset["show"] !== "true";
+    const first = was === null;
     if (first) node.dataset["snap"] = "true";
     const half = node.offsetWidth / 2;
     node.style.setProperty(
@@ -240,7 +249,7 @@ const Grid = memo(function Grid({ layout, model, run, boxRef }: GridProps) {
       void node.offsetWidth;
       node.dataset["snap"] = "false";
     }
-  };
+  }, [hover, boxRef]);
 
   const episode = hover === null ? null : EPISODES[hover];
 
@@ -335,7 +344,7 @@ function SuiteBlock({ placed, cell, head, stacked, model, run }: SuiteBlockProps
             x2={delegated}
             y1={bottom + 3}
             y2={bottom + 10}
-            stroke="var(--atk-text)"
+            stroke="var(--soft)"
             strokeLinecap="round"
           />
           <text x={delegated} y={bottom + 23} textAnchor="middle" className="ann">

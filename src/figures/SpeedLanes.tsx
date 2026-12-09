@@ -107,7 +107,7 @@ function Bars({ row }: { row: SpeedRow }) {
       ].map(({ value, mine }) => (
         <div
           key={String(mine)}
-          className={mine ? "b mine" : "b"}
+          className={`b${mine ? " mine" : ""}${value / BAR_MAX > 0.7 ? " in" : ""}`}
           style={{ "--w": value / BAR_MAX } as CSSProperties}
         >
           <i />

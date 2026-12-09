@@ -30,6 +30,8 @@
   --atk-hl: #ffc2e3;
   /* Channels for alpha: rgb(var(--atk-rgb) / 0.3). */
   --atk-rgb: 244 91 176;
+  /* A measured loss of usefulness (the cost chart). Not pink: pink means an attack got through. */
+  --loss: #e3a857;
   --atk-vivid: var(--atk-text);
 
   --sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;

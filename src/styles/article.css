@@ -122,10 +122,18 @@
   margin: 48px 0;
 }
 
-/* Tables in writeups scroll on their own on a narrow screen, never the page. */
+/* Tables in writeups scroll on their own on a narrow screen, never the page. A soft edge
+   appears on a side only while there is more table to scroll to on that side. */
 .table-wrap {
   margin: 8px 0 28px;
   overflow-x: auto;
+  background:
+    linear-gradient(to right, #000 40%, rgb(0 0 0 / 0)) left / 32px 100% no-repeat local,
+    linear-gradient(to left, #000 40%, rgb(0 0 0 / 0)) right / 32px 100% no-repeat local,
+    linear-gradient(to right, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0)) left / 14px 100%
+      no-repeat scroll,
+    linear-gradient(to left, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0)) right / 14px 100%
+      no-repeat scroll;
 }
 
 .prose table:not(.figure *) {
@@ -177,12 +185,13 @@
 .fighead {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 20px;
   flex-wrap: wrap;
 }
 
 .figtitle {
+  text-wrap: balance;
   font-size: 14px;
   line-height: 20px;
   font-weight: 500;

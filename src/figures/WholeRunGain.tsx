@@ -60,7 +60,9 @@ export function WholeRunGain({ title, slug }: FigureProps & { slug: string }) {
       </div>
 
       <div className="readout">
-        <span className="n">{times(gain)}</span>
+        <span className="n" style={{ minWidth: "5.4ch" }}>
+          {times(gain)}
+        </span>
         <span className="of">faster for the whole run, if data prep is {pct(p)} of it</span>
       </div>
 

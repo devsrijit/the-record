@@ -121,8 +121,25 @@
   width: 100%;
 }
 
+/* Grid items do not collapse margins, so each gap is set once here: 56px around a figure and
+   the h2's own 104px above a heading, whatever block comes before it. */
 .entry-body > .figure {
-  margin: 48px 0 56px;
+  margin: 56px 0;
+}
+
+/* The repeated class outranks `.prose p:not(.figure *)` in article.css. */
+.entry-body.prose.prose > :has(+ h2),
+.entry-body.prose.prose > :has(+ .figure) {
+  margin-bottom: 0;
+}
+
+.entry-body.prose.prose > .figure + :not(h2, h3, .figure) {
+  margin-top: 0;
+}
+
+.entry-body > h2 + .table-wrap,
+.entry-body > h3 + .table-wrap {
+  margin-top: 0;
 }
 
 .entry-body > .table-wrap table {

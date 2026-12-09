@@ -10,11 +10,26 @@ const fx = (v: number) => `${v.toFixed(2)}×`;
 const spread = (jobs: readonly number[]) => Math.max(...jobs) - Math.min(...jobs);
 
 /** A horizontal speedup axis shared by the job figures. */
-function useAxis(lo: number, hi: number) {
+/** Model names short enough for the 92px name column on a phone. */
+const SHORT: Record<SpeedSlug, string> = {
+  "opt-hf": "Qwen3-4B",
+  "opt-nemotron": "Nemotron",
+  "opt-mistral": "Mistral",
+  "opt-gpt-oss": "gpt-oss",
+  "opt-meta": "Glimmer",
+};
+
+/**
+ * A horizontal value axis. `names` reserves a left column for row names. On narrow screens the
+ * right side keeps room for a value label such as "9.34×" at the end of the longest mark.
+ */
+function useAxis(lo: number, hi: number, { names = true } = {}) {
   const box = useRef<HTMLDivElement>(null);
   const width = useWidth(box) || 936;
-  const left = width < 560 ? 92 : 168;
-  const x = (v: number) => left + ((v - lo) / (hi - lo)) * (width - left - 16);
+  const narrow = width < 560;
+  const left = names ? (narrow ? 92 : 168) : 12;
+  const right = narrow ? 40 : 16;
+  const x = (v: number) => left + ((v - lo) / (hi - lo)) * (width - left - right);
   return { box, width, left, x };
 }
 
@@ -59,7 +74,7 @@ export function JobSpread({ title, focus }: FigureProps & { focus: SpeedSlug }) 
             return (
               <g key={r.slug} className="js-row" data-focus={r.slug === focus}>
                 <text className="js-name" x={0} y={cy + 4}>
-                  {width < 560 ? r.slug.replace("opt-", "") : r.model}
+                  {width < 560 ? SHORT[r.slug] : r.model}
                 </text>
                 <line
                   className="js-range"
@@ -96,6 +111,10 @@ const META = [
 ] as const;
 type MetaKey = (typeof META)[number]["key"];
 
+/** A label near either edge grows inward, so it never runs into the frame. */
+const anchorAt = (px: number, width: number) =>
+  px < 90 ? "start" : px > width - 90 ? "end" : "middle";
+
 /** Three jobs, three ways to pick a number: the best, the mean, and the median the entry uses. */
 export function MedianRule({ title }: FigureProps) {
   const [key, setKey] = useState<MetaKey>("glimmer");
@@ -104,7 +123,7 @@ export function MedianRule({ title }: FigureProps) {
   const best = Math.max(...jobs);
   const mean = jobs.reduce((a, b) => a + b, 0) / jobs.length;
   const med = median(jobs);
-  const { box, width, x } = useAxis(7, 9);
+  const { box, width, x } = useAxis(7, 9, { names: false });
   const height = 150;
   const base = 108;
   const marks = [
@@ -161,7 +180,7 @@ export function MedianRule({ title }: FigureProps) {
               style={{ transform: `translateX(${x(m.v)}px)` }}
             >
               <line x1={0} x2={0} y1={20 + m.lane * 26} y2={base - 8} />
-              <text x={0} y={14 + m.lane * 26} textAnchor="middle">
+              <text x={0} y={14 + m.lane * 26} textAnchor={anchorAt(x(m.v), width)}>
                 {m.label} {fx(m.v)}
               </text>
             </g>
@@ -224,7 +243,7 @@ export function TokenizerSpread({ title, focus }: FigureProps & { focus: SpeedSl
             return (
               <g key={r.slug} className="ts-row" data-focus={r.slug === focus}>
                 <text className="js-name" x={0} y={top + 17}>
-                  {width < 560 ? r.slug.replace("opt-", "") : r.model}
+                  {width < 560 ? SHORT[r.slug] : r.model}
                 </text>
                 <rect
                   className="ts-bar prep"

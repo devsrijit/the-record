@@ -16,7 +16,7 @@
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 
-import type { Root as HastRoot } from "hast";
+import type { Element as HastElement, Root as HastRoot } from "hast";
 import type { Blockquote, Root as MdastRoot, RootContent } from "mdast";
 import { toString } from "mdast-util-to-string";
 import type { ContainerDirective } from "mdast-util-directive";
@@ -116,6 +116,7 @@ export function compileEntry(source: string, file: string): EntryDoc {
   const markdown = toAgentMarkdown(structuredClone(mdast));
   const tree = unified().use(remarkRehype).runSync(mdast) as HastRoot;
   stripPositions(tree);
+  alignNumberColumns(tree);
 
   return { meta, tree, markdown, headings, figures };
 }
@@ -177,5 +178,54 @@ function uniqueId(base: string, used: Set<string>): string {
 function stripPositions(tree: HastRoot): void {
   visit(tree, (node) => {
     delete node.position;
+  });
+}
+
+/** The plain text inside a HAST node. */
+function hastToString(node: HastElement): string {
+  let text = "";
+  visit(node, "text", (t: { value: string }) => {
+    text += t.value;
+  });
+  return text;
+}
+
+/** A cell that holds a number: optional sign, digits, then anything (a unit, an interval). */
+const NUMBER_CELL = /^[-+\u2212]?\$?\d/;
+
+/**
+ * In each writeup table, a column whose body cells all hold numbers is right-aligned, and a
+ * hyphen used as a minus sign in it becomes a true minus (U+2212), as in the figures.
+ */
+function alignNumberColumns(tree: HastRoot): void {
+  visit(tree, "element", (table: HastElement) => {
+    if (table.tagName !== "table") return;
+    const rows: HastElement[] = [];
+    visit(table, "element", (row: HastElement) => {
+      if (row.tagName === "tr") rows.push(row);
+    });
+    const cellsOf = (row: HastElement) =>
+      row.children.filter(
+        (c): c is HastElement => c.type === "element" && (c.tagName === "td" || c.tagName === "th"),
+      );
+    const body = rows.filter((row) => cellsOf(row).some((c) => c.tagName === "td"));
+    if (body.length === 0) return;
+    const columns = Math.max(...rows.map((row) => cellsOf(row).length));
+    for (let col = 1; col < columns; col++) {
+      const numeric = body.every((row) => {
+        const cell = cellsOf(row)[col];
+        const text = cell ? hastToString(cell).trim() : "";
+        return text === "" || NUMBER_CELL.test(text);
+      });
+      if (!numeric) continue;
+      for (const row of rows) {
+        const cell = cellsOf(row)[col];
+        if (!cell) continue;
+        cell.properties = { ...cell.properties, align: "right" };
+        visit(cell, "text", (text: { value: string }) => {
+          text.value = text.value.replace(/(^|[\s(])-(?=[\d.])/g, "$1\u2212");
+        });
+      }
+    }
   });
 }

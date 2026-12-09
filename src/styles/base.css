@@ -93,6 +93,10 @@ svg {
   background: #fff;
 }
 
+.dot.l {
+  background: var(--loss);
+}
+
 .dot.g {
   background: rgb(255 255 255 / 0.28);
 }
@@ -151,4 +155,17 @@ svg {
 /* Headings get focus after a client-side page change; they need no visible ring. */
 h1[tabindex="-1"]:focus {
   outline: none;
+}
+
+/* No single word alone on a last line; headings break into even lines. */
+p,
+li,
+figcaption {
+  text-wrap: pretty;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }

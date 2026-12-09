@@ -15,7 +15,7 @@ type Triple = [number, number, number];
 const numeric = (row: Interval | null): Triple =>
   row ? [Number(row.diff), Number(row.low), Number(row.high)] : [0, 0, 0];
 
-const COLOR = { loss: "var(--atk)", gain: "#FFFFFF", noise: "rgba(255,255,255,.42)" } as const;
+const COLOR = { loss: "var(--loss)", gain: "#FFFFFF", noise: "rgba(255,255,255,.42)" } as const;
 
 type CostIntervalsProps = { title: string; models?: readonly ModelKey[] };
 
@@ -74,7 +74,7 @@ export function CostIntervals({
       <div className="figfoot">
         <div className="legend">
           <span>
-            <i className="dot" />
+            <i className="dot l" />
             loss shown
           </span>
           <span>
@@ -145,7 +145,7 @@ function Chart({
   const W = Math.max(280, width);
   const left = narrow ? 12 : 210;
   const right = W - (narrow ? 14 : 168);
-  const rowH = narrow ? 58 : 40;
+  const rowH = narrow ? 74 : 40;
   const top = 8;
   const plotBottom = top + COST_CHECKS.length * rowH;
   const H = plotBottom + 54;
@@ -177,13 +177,14 @@ function Chart({
       {COST_CHECKS.map((name, r) => {
         const row = rows[r] ?? null;
         const [d, lo, hi] = shown[r] ?? [0, 0, 0];
-        const cy = top + r * rowH + (narrow ? 38 : rowH / 2);
+        // On a phone each row is three lines: the check, its values, then the interval.
+        const cy = top + r * rowH + (narrow ? 52 : rowH / 2);
         const verdict = row ? verdictOf(row) : "noise";
         const color = COLOR[verdict];
         const opacity = row ? 1 : 0;
         return (
           <g key={name}>
-            <text x={0} y={narrow ? cy - 18 : cy + 4.5}>
+            <text x={0} y={narrow ? cy - 32 : cy + 4.5}>
               {name}
             </text>
             <line
@@ -205,7 +206,12 @@ function Chart({
               fill={verdict === "noise" ? "#fff" : color}
               opacity={opacity}
             />
-            <text x={W} y={narrow ? cy - 18 : cy + 4} textAnchor="end" className={`v ${verdict}`}>
+            <text
+              x={narrow ? 0 : W}
+              y={narrow ? cy - 15 : cy + 4}
+              textAnchor={narrow ? "start" : "end"}
+              className={`v ${verdict}`}
+            >
               {row ? `${signed(row.diff)}  (${signed(row.low)} to ${signed(row.high)})` : ""}
             </text>
             {!row && (

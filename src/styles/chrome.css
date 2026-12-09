@@ -399,7 +399,7 @@
   height: 4px;
   margin-top: -2px;
   border-radius: 50%;
-  background: var(--atk);
+  background: var(--hi);
   opacity: 0;
   transition: opacity 0.2s ease;
 }
@@ -433,9 +433,27 @@
 }
 
 @media (max-width: 1080px) {
-  .site-nav,
+  .site-nav {
+    display: none;
+  }
+}
+
+/* Below 1440px the rail's hover labels would grow over the figures, so it is hidden. */
+@media (max-width: 1439px) {
   .rail {
     display: none;
+  }
+}
+
+/* With the nav showing, three columns keep it centred however wide the two ends are. */
+@media (min-width: 1081px) {
+  .site-header {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+  }
+
+  .site-header .header-end {
+    justify-self: end;
   }
 }
 
@@ -455,4 +473,9 @@
     gap: 8px;
     font-size: 16.5px;
   }
+}
+
+.pill:disabled {
+  opacity: 0.4;
+  cursor: default;
 }

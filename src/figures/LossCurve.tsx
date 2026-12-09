@@ -31,6 +31,8 @@ export function LossCurve({ title, model }: LossCurveProps) {
   const figure = useRef<HTMLDivElement>(null);
   const width = useWidth(box) || 936;
   const narrow = width < 480;
+  // On a phone each epoch label takes two lines, so the plot starts a little lower.
+  const top = narrow ? 44 : M.top;
   const seen = useSeenOnce(figure, 0.35);
   const reduce = useReducedMotion();
   const [hover, setHover] = useState<number | null>(null);
@@ -39,8 +41,7 @@ export function LossCurve({ title, model }: LossCurveProps) {
   useEffect(() => setMounted(true), []);
 
   const x = (step: number) => M.left + (step / run.steps) * (width - M.left - M.right);
-  const y = (loss: number) =>
-    M.top + (1 - Math.min(loss, yMax) / yMax) * (HEIGHT - M.top - M.bottom);
+  const y = (loss: number) => top + (1 - Math.min(loss, yMax) / yMax) * (HEIGHT - top - M.bottom);
 
   const { path, means, spikes } = useMemo(() => {
     const d = points
@@ -137,16 +138,26 @@ export function LossCurve({ title, model }: LossCurveProps) {
             className="lc-epoch"
             x1={x(half)}
             x2={x(half)}
-            y1={M.top - 14}
+            y1={top - 14}
             y2={HEIGHT - M.bottom}
           />
           {/* Each epoch's mean is named in its label above the plot, so no text sits on the curve. */}
-          <text className="lc-epoch-t" x={x(half) - 6} y={M.top - 18} textAnchor="end">
-            epoch 1 · mean {fmtLoss(means[0])}
-          </text>
-          <text className="lc-epoch-t" x={x(half) + 6} y={M.top - 18}>
-            epoch 2 · mean {fmtLoss(means[1])}
-          </text>
+          {([0, 1] as const).map((i) => {
+            const at = x(half) + (i ? 6 : -6);
+            const anchor = i ? "start" : "end";
+            return narrow ? (
+              <text key={i} className="lc-epoch-t" x={at} y={top - 30} textAnchor={anchor}>
+                <tspan x={at}>epoch {i + 1}</tspan>
+                <tspan x={at} dy={13}>
+                  mean {fmtLoss(means[i])}
+                </tspan>
+              </text>
+            ) : (
+              <text key={i} className="lc-epoch-t" x={at} y={top - 18} textAnchor={anchor}>
+                epoch {i + 1} · mean {fmtLoss(means[i])}
+              </text>
+            );
+          })}
 
           {means.map((v, i) => (
             <g key={i} className="lc-mean">
@@ -158,11 +169,11 @@ export function LossCurve({ title, model }: LossCurveProps) {
 
           {spikes.map(([s]) => (
             <g key={s} className="lc-spike">
-              <path d={`M${x(s) - 4} ${M.top + 6}L${x(s)} ${M.top}L${x(s) + 4} ${M.top + 6}`} />
+              <path d={`M${x(s) - 4} ${top + 6}L${x(s)} ${top}L${x(s) + 4} ${top + 6}`} />
             </g>
           ))}
           {spikes.length > 0 && (
-            <text className="lc-spike-t" x={x(spikes.at(-1)![0]) + 10} y={M.top + 5}>
+            <text className="lc-spike-t" x={x(spikes.at(-1)![0]) + 10} y={top + 5}>
               {narrow
                 ? `${spikes.map(([, l]) => fmtLoss(l)).join(", ")} ↑`
                 : `${spikes.map(([, l]) => fmtLoss(l)).join(" and ")} at steps ${spikes.map(([st]) => st).join(" and ")}, above the scale`}
@@ -171,7 +182,7 @@ export function LossCurve({ title, model }: LossCurveProps) {
 
           {hp && (
             <g className="lc-hover">
-              <line x1={x(hp[0])} x2={x(hp[0])} y1={M.top} y2={HEIGHT - M.bottom} />
+              <line x1={x(hp[0])} x2={x(hp[0])} y1={top} y2={HEIGHT - M.bottom} />
               <circle cx={x(hp[0])} cy={y(hp[1])} r={3.5} />
             </g>
           )}

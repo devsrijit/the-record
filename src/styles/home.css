@@ -338,9 +338,11 @@ html:has(.home)[data-snap="free"] {
 }
 
 @media (max-width: 820px) {
+  /* The card lines up with the logo's 24px inset and is centred on a tablet. */
   .step {
     align-items: flex-end;
-    padding: 72px 12px 14px;
+    justify-content: center;
+    padding: 72px 24px 14px;
   }
 
   .card {

@@ -53,7 +53,7 @@
 }
 
 .mx text.ann {
-  fill: var(--atk-text);
+  fill: var(--soft);
   letter-spacing: 0;
 }
 
@@ -165,7 +165,7 @@
 }
 
 .fp text.v.loss {
-  fill: var(--atk-text);
+  fill: var(--loss);
 }
 
 .fp text.v.gain {
@@ -194,6 +194,7 @@
 /* ---------- data prep throughput ---------- */
 
 .sp {
+  overflow-x: clip;
   margin-top: 28px;
   display: grid;
   gap: 22px;
@@ -244,7 +245,7 @@
 
 .sp .b {
   position: relative;
-  height: 12px;
+  height: 14px;
 }
 
 .sp .b i {
@@ -273,6 +274,14 @@
 
 .sp .b.mine span {
   color: var(--hi);
+}
+
+/* A long bar carries its value inside its end, so the label never runs into the ratio. */
+.sp .b.in span {
+  left: auto;
+  right: calc((1 - var(--w)) * 100%);
+  padding: 0 8px 0 0;
+  color: #000;
 }
 
 /* Ping-pong lanes. Each ball moves at its measured rows per second. */
@@ -748,20 +757,17 @@
   }
 }
 
+/* Each series keeps one colour in every row; the focused model is the row at full strength. */
 .ts-bar.prep {
   fill: rgb(255 255 255 / 0.3);
 }
 
 .ts-bar.tok {
-  fill: rgb(255 255 255 / 0.55);
-}
-
-.ts-row[data-focus="true"] .ts-bar.prep {
-  fill: rgb(255 255 255 / 0.55);
-}
-
-.ts-row[data-focus="true"] .ts-bar.tok {
   fill: #fff;
+}
+
+.ts-row[data-focus="false"] .ts-bar {
+  opacity: 0.5;
 }
 
 .ts-key {
@@ -772,7 +778,7 @@
 }
 
 .ts-key.prep {
-  background: rgb(255 255 255 / 0.4);
+  background: rgb(255 255 255 / 0.3);
 }
 
 .ts-key.tok {
@@ -950,4 +956,28 @@ table.prep[data-play="true"] .prep-cell:not(.none)::after {
   .prep-cell {
     padding: 8px 9px 10px;
   }
+}
+
+/* Labels that a guide line may cross get a halo in the card colour, so the line stops short of
+   the text instead of running through it. */
+.mr-mark text,
+.lc-spike-t,
+.lc-epoch-t {
+  paint-order: stroke;
+  stroke: var(--card);
+  stroke-width: 6px;
+  stroke-linejoin: round;
+}
+
+/* The episode count runs from 4 to 381: hold three digits of room so the text after it stays put. */
+.fig:has(.mx) .readout .n {
+  min-width: 3ch;
+}
+
+/* Check names and values get a halo in the card colour where the zero line runs under them. */
+.fp text:not(.ax, .it) {
+  paint-order: stroke;
+  stroke: var(--card);
+  stroke-width: 5px;
+  stroke-linejoin: round;
 }
