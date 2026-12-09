@@ -106,3 +106,20 @@ svg {
     animation: none !important;
   }
 }
+
+/* See NumArrow.tsx: the box sits on the baseline, the shaft on the digits' middle. */
+.num-arrow {
+  flex: none;
+  display: inline-block;
+  vertical-align: baseline;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: var(--stroke, 1.5px);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.num-arrow path {
+  vector-effect: non-scaling-stroke;
+}

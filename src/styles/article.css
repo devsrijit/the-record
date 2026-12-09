@@ -432,11 +432,9 @@
   letter-spacing: var(--num-tr);
 }
 
-.entry-row .k em {
-  font-style: normal;
+.entry-row .k .num-arrow {
+  margin: 0 0.2em;
   color: var(--faint);
-  font-size: 0.8em;
-  padding: 0 0.15em;
 }
 
 .entry-row .go {

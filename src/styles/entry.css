@@ -61,10 +61,11 @@
   color: var(--atk-text);
 }
 
-.headline .arrow {
-  font-family: var(--sans);
-  font-size: 24px;
+/* Same size as the numbers, so the arrow's 0.35em middle is the digits' middle. */
+.headline .num-arrow {
+  font-size: clamp(40px, 5vw, 64px);
   color: var(--faint);
+  --stroke: 2px;
 }
 
 .headline .to {

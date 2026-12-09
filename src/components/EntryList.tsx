@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 
 import { finetunes, optimizations } from "@/content/entries";
 import type { EntryMeta } from "@/content/schema";
+import { NumArrow } from "@/components/NumArrow";
 
 /** The eight entries in two groups. `current` marks the page the reader is on. */
 export function EntryList({ current }: { current?: string }) {
@@ -41,7 +42,7 @@ function EntryRow({ entry, current }: { entry: EntryMeta; current: boolean }) {
         {headline.from !== undefined && (
           <>
             {headline.from}
-            <em aria-hidden="true">→</em>
+            <NumArrow length={0.42} />
             <span className="sr-only"> to </span>
           </>
         )}

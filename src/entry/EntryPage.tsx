@@ -1,5 +1,6 @@
 import { EntryList } from "@/components/EntryList";
 import { Markdown } from "@/components/Markdown";
+import { NumArrow } from "@/components/NumArrow";
 import { Rail } from "@/components/Rail";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -39,7 +40,7 @@ export function EntryPage({ doc }: { doc: EntryDoc }) {
               {headline.from !== undefined && (
                 <>
                   <span className="from">{headline.from}</span>
-                  <span className="arrow">→</span>
+                  <NumArrow length={0.34} />
                 </>
               )}
               <span className="to">{headline.to}</span>
