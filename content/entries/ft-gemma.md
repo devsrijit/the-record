@@ -144,4 +144,4 @@ These are the weak spots I know about.
 | OpenAI API   | Wrote the 11 new attack wordings used for evaluation only      |
 | Claude Code  | The coding agents I orchestrated                               |
 
-Same as my other entries, I ran this by orchestrating coding agents. I picked the problem, decided how we'd measure it, set the rules before each run & made every call - the agents wrote the code & ran the jobs to that plan.
+Same as my other entries, I built this the way I think software gets built now - one person leading a team of coding agents on a bigger problem than I'd normally take on alone.

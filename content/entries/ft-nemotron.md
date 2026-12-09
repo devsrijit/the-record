@@ -191,4 +191,4 @@ _If I started again,_ I'd probably have added one rule from day one - "read the 
 | White Circle | A filter pass over the training targets of the first round (16 of 7,001 flagged, none were real faults). The targets I labelled again for the final set didn't get that pass |
 | Claude Code  | The coding agents I orchestrated                                                                                                                                             |
 
-Same as my other entries, I ran this by orchestrating coding agents. I picked the problem, decided how we'd measure it, set the rules before each run & made every call - the agents wrote the code & ran the jobs to that plan.
+Same as my other entries, I built this the way I think software gets built now - one person leading a team of coding agents on a bigger problem than I'd normally take on alone.
