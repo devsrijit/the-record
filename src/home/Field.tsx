@@ -194,7 +194,7 @@ export function Field({ paused }: FieldProps) {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       if (!pausedRef.current && !reduce) time += dt;
-      intro = Math.min(1, intro + dt / 2.4);
+      intro = Math.min(1, intro + dt / 1.4);
       const target = cameraAt(window.scrollY);
       f += (target - f) * (reduce ? 1 : 1 - Math.pow(0.0015, dt));
       const i = Math.min(keys.length - 2, Math.floor(f));
@@ -246,7 +246,7 @@ export function Field({ paused }: FieldProps) {
         outlineTop = Math.min(outlineTop, sy);
         outlineBottom = Math.max(outlineBottom, sy);
       }
-      const opacity = covered ? 0 : fade * smoothstep(0, 0.9, intro * 1.4 - 0.3);
+      const opacity = covered ? 0 : fade * smoothstep(0, 0.5, intro * 1.6);
       const [trunkX] = toScreen(0, Y0);
       let [leftX] = toScreen(...branch(-1, 1));
       let [rightX] = toScreen(...branch(1, 1));
