@@ -139,7 +139,7 @@ These are the weak spots I know about.
 | Platform     | What I used it for                                                                                                                         |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | Hugging Face | GPU jobs, storage, the model, the dataset                                                                                                  |
-| Lovable      | Hosts this writeup                                                                                                                         |
+| Lovable      | Hosts this site & its agent helped me build parts of it                                                                                    |
 | Modal        | GPU jobs for labels, training and benchmarks                                                                                               |
 | Mistral API  | `mistral-large-latest` wrote the situations of the anchor rows & the attack wording for a style where the OpenAI model gave nothing usable |
 | OpenAI API   | Wrote most of the 11 new attack wordings, used for evaluation only                                                                         |

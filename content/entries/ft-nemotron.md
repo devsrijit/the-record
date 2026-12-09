@@ -185,7 +185,7 @@ _If I started again,_ I'd probably have added one rule from day one - "read the 
 | Platform     | What I used it for                                                                                                                                                           |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Hugging Face | GPU jobs, storage, the model, the dataset                                                                                                                                    |
-| Lovable      | Hosts this writeup                                                                                                                                                           |
+| Lovable      | Hosts this site & its agent helped me build parts of it                                                                                                                      |
 | Modal        | GPU jobs for labels and benchmarks                                                                                                                                           |
 | OpenAI API   | `gpt-6.2-sol` wrote most of the 11 new attack wordings used for evaluation (and text in the earlier set that this entry doesn't train on)                                    |
 | Mistral API  | Mistral models wrote the system messages, the scenarios of the two hard cases & the situations of the chain & no-call rows                                                   |

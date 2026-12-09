@@ -137,7 +137,7 @@ Here's what I know is weak or unproven.
 | Platform     | What I used it for                                         |
 | ------------ | ---------------------------------------------------------- |
 | Hugging Face | CPU jobs for the data prep measurements, storage           |
-| Lovable      | Hosts this writeup                                         |
+| Lovable      | Hosts this site & its agent helped me build parts of it    |
 | Modal        | Early measurement jobs                                     |
 | NVIDIA Brev  | One H200 for the profiles & the training-step measurements |
 | Claude Code  | The coding agents I orchestrated                           |

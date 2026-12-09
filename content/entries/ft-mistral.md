@@ -160,7 +160,7 @@ I wanted to gain every edge possible, so I also ran White Circle's own judge ove
 | Platform     | What I used it for                                                                                                                                                                   |
 | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Hugging Face | GPU jobs, storage, the model, the dataset                                                                                                                                            |
-| Lovable      | Hosts this writeup                                                                                                                                                                   |
+| Lovable      | Hosts this site & its agent helped me build parts of it                                                                                                                              |
 | Modal        | GPU jobs for labels, training and benchmarks                                                                                                                                         |
 | Mistral API  | `mistral-small-latest` wrote the system messages of the normal conversations; `mistral-large-latest` wrote the attack wording for a style where the OpenAI model gave nothing usable |
 | OpenAI API   | Wrote most of the 11 new attack wordings, used for evaluation only                                                                                                                   |
