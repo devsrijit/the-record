@@ -1,15 +1,15 @@
 /* Long-form reading: prose, the figure frame, fact lists, the results table and the entries index. */
 
 .prose {
-  max-width: 570px;
+  max-width: 660px;
   margin: 0 auto;
 }
 
 /* Body text only: figures set their own type. */
 .prose :is(p, li):not(.figure *) {
-  font-size: 16px;
-  line-height: 23.2px;
-  letter-spacing: -0.005em;
+  font-size: 17px;
+  line-height: 26px;
+  letter-spacing: -0.006em;
   color: var(--body);
   text-wrap: pretty;
 }
@@ -89,6 +89,8 @@
   border-radius: 6px;
   padding: 1px 6px;
   overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 .prose pre {
