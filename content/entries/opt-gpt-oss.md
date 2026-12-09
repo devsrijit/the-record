@@ -31,6 +31,10 @@ The output is identical to the base version's on every repeat of both measuremen
 
 I measured the data prep row in three independent jobs, 5 repeats each, and the entry takes the median - the three came out at 7.577, 7.648 & 7.483. I set that rule before running the second & third jobs, so I couldn't just keep the best one. The tokenization number is from one job with 5 repeats.
 
+:::figure{name="jobs-opt-gpt-oss" title="Three jobs per entry"}
+Each speed entry's data prep number is the median of three independent jobs of 5 repeats. For gpt-oss-20b the jobs gave 7.577, 7.648 & 7.483 times, so the entry reports 7.58. That's 0.165 between the fastest & slowest job - the tightest of the five entries. The others: Qwen3-4B 9.336, 9.602 & 8.821 (median 9.34); Nemotron 3.5 Lightning 8.042, 8.608 & 7.850 (8.04); Mistral Small 4 7.857, 8.141 & 7.421 (7.86); Muse Glimmer 30B 7.246, 7.209 & 8.774 (7.25).
+:::
+
 ## Why it's a small gain overall
 
 The organizers score a speed entry on the whole training run with `gain = 1 / (1 - p + p / s)`, where `p` is the share of the run that my phase takes & `s` is my speedup. Data prep is about 0.7% of a full run (that's my estimate from their own example). So 7.58 times on this phase works out to roughly 1.006 times end to end.

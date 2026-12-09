@@ -31,6 +31,10 @@ The output is identical to the base version's on every repeat of both measuremen
 
 I measured the data prep row in three independent jobs, 5 repeats each, and the entry takes the median - the three came out at 7.857, 8.141 & 7.421. I set that rule before running the second & third jobs, so I couldn't just keep the best one. The tokenization number is from one job with 5 repeats.
 
+:::figure{name="tokenizers-opt-mistral" title="Same change, four tokenizers"}
+Speedup against Halo 1.3.0 on 16 CPUs, data prep (median of 3 jobs) & text tokenization (one job of 5 repeats). Mistral Small 4: 7.86 & 5.54 times. Nemotron 3.5 Lightning: 8.04 & 6.93. gpt-oss-20b: 7.58 & 6.33. Muse Glimmer 30B: 7.25 & 5.09. The data prep numbers stay within 7.25 to 8.04; tokenization alone ranges from 5.09 to 6.93.
+:::
+
 ## Why it's a small gain overall
 
 The organizers score a speed entry on the whole training run with `gain = 1 / (1 - p + p / s)`, where `p` is the share of the run that my phase takes & `s` is my speedup. Data prep is about 0.7% of a full run (that's my estimate from their own example). So 7.86 times on this phase works out to roughly 1.006 times end to end.

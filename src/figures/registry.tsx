@@ -6,7 +6,10 @@ import { GemmaRhythm } from "./GemmaRhythm";
 import { LossCurve } from "./LossCurve";
 import { MinistralStack } from "./MinistralStack";
 import { NemotronLayers } from "./NemotronLayers";
+import { PrepPipeline } from "./PrepPipeline";
+import { JobSpread, MedianRule, TokenizerSpread } from "./SpeedJobs";
 import { SpeedLanes } from "./SpeedLanes";
+import { WholeRunGain } from "./WholeRunGain";
 
 export type FigureProps = { title: string };
 
@@ -29,6 +32,11 @@ export const FIGURES: Record<string, ComponentType<FigureProps>> = {
   "loss-gemma": (p) => <LossCurve {...p} model="gemma" />,
   "ministral-stack": (p) => <MinistralStack {...p} />,
   "nemotron-layers": (p) => <NemotronLayers {...p} />,
+  "gain-opt-nemotron": (p) => <WholeRunGain {...p} slug="opt-nemotron" />,
+  "jobs-opt-gpt-oss": (p) => <JobSpread {...p} focus="opt-gpt-oss" />,
+  "median-opt-meta": (p) => <MedianRule {...p} />,
+  "tokenizers-opt-mistral": (p) => <TokenizerSpread {...p} focus="opt-mistral" />,
+  "prep-pipeline": (p) => <PrepPipeline {...p} />,
   speed: (p) => <SpeedLanes {...p} />,
   "speed-opt-hf": (p) => <SpeedLanes {...p} focus="opt-hf" />,
   "speed-opt-nemotron": (p) => <SpeedLanes {...p} focus="opt-nemotron" />,

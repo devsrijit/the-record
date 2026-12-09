@@ -51,6 +51,14 @@ My version makes the same rows with less work.
 - One pool of workers tokenizes & packs in a single pass, and no tokenized copy goes to disk.
 - Most documents go through gigatoken, which is a Rust encoder that already ships in the Halo image. A document only takes that path when every character in it is one where the two encoders are known to agree, and everything else goes to the normal HuggingFace tokenizer (that's 0.47% of the sample).
 
+:::figure{name="prep-pipeline" title="Data prep, step by step"}
+Halo 1.3.0 prepares data in four passes: it tokenizes every document, writes that tokenized copy to disk, filters the copy, then packs it into training rows. The changed version decides which rows to keep from the raw text first, then tokenizes only those (token ids only) & packs them in the same pass, with one pool of workers. There's no tokenized copy on disk & no filter pass. Most documents go through gigatoken, a Rust encoder already in the Halo image; 0.47% of the sample fell back to the HuggingFace tokenizer. On the Qwen3-4B row that's 2,401 rows per second before & 22,417 after (9.34 times, median of 3 jobs), with identical output rows.
+:::
+
+:::figure{name="speed" title="All five data prep rows"}
+Rows per second on 16 CPUs, Halo 1.3.0 against the changed version, median of 3 jobs each: Qwen3-4B 2,401 against 22,417 (9.34 times), Nemotron 3.5 Lightning 2,713 against 21,820 (8.04), Mistral Small 4 2,673 against 21,004 (7.86), gpt-oss-20b 2,770 against 20,986 (7.58), Muse Glimmer 30B 2,870 against 20,799 (7.25).
+:::
+
 The fast encoder was the part that scared me, since a tokenizer that's fast & slightly wrong would quietly break every run after it. So it has guards - probes at start-up, a both-ways check on a sample of documents while it runs, a log line for every fallback & a switch to turn it off (`HALO_GIGATOKEN_TEXT_ENCODE=0`).
 
 ### Why the number is 9.34 and not 10.85

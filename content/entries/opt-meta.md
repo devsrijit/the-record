@@ -33,6 +33,10 @@ I measured the data prep row in three independent jobs, 5 repeats each, and the 
 
 The track's other model, Muse Spark Open, measured 7.68 times on its data prep row (7.685, 7.583 & 8.589 in the three jobs) & 5.28 times on its tokenization row.
 
+:::figure{name="median-opt-meta" title="Why the median"}
+Three jobs, three ways to pick one number. For Muse Glimmer 30B the jobs gave 7.246, 7.209 & 8.774 times: the best job says 8.77, the mean 7.74 & the median 7.25. The entry reports the median. For Muse Spark Open (7.685, 7.583 & 8.589) the best is 8.59, the mean 7.95 & the median 7.68. One fast job moves the best & the mean, not the median.
+:::
+
 ## Why it's a small gain overall
 
 The organizers score a speed entry on the whole training run with `gain = 1 / (1 - p + p / s)`, where `p` is the share of the run that my phase takes & `s` is my speedup. Data prep is about 0.7% of a full run (that's my estimate from their own example). So 7.25 times on this phase works out to roughly 1.006 times end to end.

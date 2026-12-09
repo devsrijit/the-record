@@ -35,6 +35,10 @@ I measured the data prep row in three independent jobs, 5 repeats each, and the 
 
 The organizers score a speed entry on the whole training run with `gain = 1 / (1 - p + p / s)`, where `p` is the share of the run that my phase takes & `s` is my speedup. Data prep is about 0.7% of a full run (that's my estimate from their own example). So 8.04 times on this phase works out to roughly 1.006 times end to end.
 
+:::figure{name="gain-opt-nemotron" title="What 8.04 times is worth"}
+The organizers' score for a speed entry is gain = 1 / (1 - p + p / s), with p the phase's share of the run and s its speedup. Here s = 8.04. At p = 0.7% (my estimate for data prep) the whole run is 1.006 times faster. If data prep were 10% of the run it would be 1.096 times, and at 50% it would be 1.78 times. Even an infinitely fast data prep can't beat 1 / (1 - p): 1.007 times at 0.7%.
+:::
+
 ## The training step
 
 My `opt-hf` entry also speeds up the training step itself, and that code is in this entry too, since it's the same branch. I have no number for it on this track though, so I'm not claiming anything for it here. Its training rows (`nemotron-3.5-lightning-sft-ep8`, the LoRA one & the RL ones) run on 8 GPUs. I had one H200 for a few hours, and I only measured the training step on the Qwen3-4B rows that fit on it.
