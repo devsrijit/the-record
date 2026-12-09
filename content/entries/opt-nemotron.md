@@ -68,9 +68,11 @@ The optimizer & trainer changes aren't specific to one model, so I'd expect them
 
 ## Platforms used
 
-| Platform     | What I used it for                                   |
-| ------------ | ---------------------------------------------------- |
-| Hugging Face | CPU jobs for the measurements, storage, this writeup |
-| Claude Code  | The coding agents I orchestrated                     |
+| Platform     | What I used it for                     |
+| ------------ | -------------------------------------- |
+| Hugging Face | CPU jobs for the measurements, storage |
+| Modal        | Profiles & early measurement jobs      |
+| Lovable      | Hosts this writeup                     |
+| Claude Code  | The coding agents I orchestrated       |
 
 Same as my other entries, I built this the way I think software gets built now - one person leading a team of coding agents on a bigger problem than I'd normally take on alone.

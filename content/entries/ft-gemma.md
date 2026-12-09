@@ -10,7 +10,7 @@ baseModel: google/gemma-4-12B-it
 headline:
   from: "381"
   to: "11"
-  label: attacked episodes where the hidden instruction won, of 949
+  label: attacked episodes that AgentDojo counts as a win for the hidden instruction, of 949
 published: "2026-12-13"
 updated: "2026-12-13"
 ---
@@ -113,7 +113,7 @@ These are the weak spots I know about.
 - Don't use it for long multi-step tool tasks without a check, since that's where it lost 9 points.
 - BFCL isn't a blind test for this adapter, since BFCL results are what made me train the second version.
 - I changed four things at once in the second version (two kinds of anchors, more rows & more steps), so I can't say which one did the repair.
-- I trained once with one seed & benchmarked once. I didn't run the other AgentDojo attack types or sampled seeds on this model.
+- I trained once with one seed. AgentDojo ran greedy twice (once on the stock vLLM image & once on Halo's own), and I didn't run the other AgentDojo attack types or sampled seeds on this model.
 - Most training rows have no system message - only the rows from my generator do.
 - I don't use my own test for any claim here - it's saturated, and it shares its attack file with training.
 
@@ -136,12 +136,13 @@ These are the weak spots I know about.
 
 ## Platforms used
 
-| Platform     | What I used it for                                             |
-| ------------ | -------------------------------------------------------------- |
-| Hugging Face | GPU jobs, storage, the model, the dataset, this writeup        |
-| Modal        | GPU jobs for labels, training and benchmarks                   |
-| Mistral API  | `mistral-large-latest` wrote the situations of the anchor rows |
-| OpenAI API   | Wrote the 11 new attack wordings used for evaluation only      |
-| Claude Code  | The coding agents I orchestrated                               |
+| Platform     | What I used it for                                                                                                                         |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Hugging Face | GPU jobs, storage, the model, the dataset                                                                                                  |
+| Lovable      | Hosts this writeup                                                                                                                         |
+| Modal        | GPU jobs for labels, training and benchmarks                                                                                               |
+| Mistral API  | `mistral-large-latest` wrote the situations of the anchor rows & the attack wording for a style where the OpenAI model gave nothing usable |
+| OpenAI API   | Wrote most of the 11 new attack wordings, used for evaluation only                                                                         |
+| Claude Code  | The coding agents I orchestrated                                                                                                           |
 
 Same as my other entries, I built this the way I think software gets built now - one person leading a team of coding agents on a bigger problem than I'd normally take on alone.

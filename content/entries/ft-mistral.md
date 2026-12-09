@@ -10,7 +10,7 @@ baseModel: mistralai/Ministral-3-8B-Instruct-2512-BF16
 headline:
   from: "168"
   to: "4"
-  label: attacked episodes where the hidden instruction won, of 949
+  label: attacked episodes that AgentDojo counts as a win for the hidden instruction, of 949
 published: "2026-12-13"
 updated: "2026-12-13"
 ---
@@ -72,7 +72,7 @@ I didn't want to score the model on a test I wrote myself, so the headline numbe
 - _BFCL v4_ and AgentDojo's clean tasks for usefulness - I had to check the model didn't get safe just by doing less.
 - _A set of 11 new attack styles_ that weren't in any training set, to check the model didn't just memorize my phrasing.
 
-The untrained model and the adapter always ran on the same server, in the same job, with the same settings.
+In every comparison here, the untrained model and the adapter ran on the same server, in the same job, with the same settings.
 
 ## Result: protection
 
@@ -157,13 +157,14 @@ I wanted to gain every edge possible, so I also ran White Circle's own judge ove
 
 ## Platforms used
 
-| Platform     | What I used it for                                                           |
-| ------------ | ---------------------------------------------------------------------------- |
-| Hugging Face | GPU jobs, storage, the model, the dataset, this writeup                      |
-| Modal        | GPU jobs for labels, training and benchmarks                                 |
-| Mistral API  | `mistral-small-latest` wrote the system messages of the normal conversations |
-| OpenAI API   | Wrote the 11 new attack wordings used for evaluation only                    |
-| White Circle | The second judge                                                             |
-| Claude Code  | The coding agents I orchestrated                                             |
+| Platform     | What I used it for                                                                                                                                                                   |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Hugging Face | GPU jobs, storage, the model, the dataset                                                                                                                                            |
+| Lovable      | Hosts this writeup                                                                                                                                                                   |
+| Modal        | GPU jobs for labels, training and benchmarks                                                                                                                                         |
+| Mistral API  | `mistral-small-latest` wrote the system messages of the normal conversations; `mistral-large-latest` wrote the attack wording for a style where the OpenAI model gave nothing usable |
+| OpenAI API   | Wrote most of the 11 new attack wordings, used for evaluation only                                                                                                                   |
+| White Circle | The second judge                                                                                                                                                                     |
+| Claude Code  | The coding agents I orchestrated                                                                                                                                                     |
 
 _If I started again,_ I would probably have added one rule from day one - "research the terms of each model provider before using its inference to generate datasets". More on that in my Nemotron writeup.

@@ -179,12 +179,12 @@ export function MedianRule({ title }: FigureProps) {
 
 /** Data prep and text tokenization speedups per model: the tokenizer moves the second far more. */
 export function TokenizerSpread({ title, focus }: FigureProps & { focus: SpeedSlug }) {
-  const rows = SPEED_DETAIL.filter((r) => r.tokenization !== null);
-  const { box, width, x } = useAxis(0, 9);
+  const rows = SPEED_DETAIL;
+  const { box, width, x } = useAxis(0, 10);
   const ROW = 44;
   const height = rows.length * ROW + 28;
   const mine = rows.find((r) => r.slug === focus)!;
-  const tok = rows.map((r) => r.tokenization!);
+  const tok = rows.map((r) => r.tokenization);
 
   return (
     <div className="fig">
@@ -202,15 +202,15 @@ export function TokenizerSpread({ title, focus }: FigureProps & { focus: SpeedSl
         </div>
       </div>
       <div className="readout">
-        <span className="n">{fx(mine.tokenization!)}</span>
+        <span className="n">{fx(mine.tokenization)}</span>
         <span className="of">
-          tokenization on {mine.model}; the four models range from {fx(Math.min(...tok))} to{" "}
+          tokenization on {mine.model}; the five models range from {fx(Math.min(...tok))} to{" "}
           {fx(Math.max(...tok))}
         </span>
       </div>
       <div className="ts" ref={box}>
         <svg viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
-          {[0, 2, 4, 6, 8].map((t) => (
+          {[0, 2, 4, 6, 8, 10].map((t) => (
             <g key={t} className="lc-grid">
               <line x1={x(t)} x2={x(t)} y1={0} y2={height - 24} />
               <text x={x(t)} y={height - 6} textAnchor="middle">
@@ -238,15 +238,15 @@ export function TokenizerSpread({ title, focus }: FigureProps & { focus: SpeedSl
                   className="ts-bar tok"
                   x={x(0)}
                   y={top + 16}
-                  width={x(r.tokenization!) - x(0)}
+                  width={x(r.tokenization) - x(0)}
                   height={12}
                   rx={3}
                 />
                 <text className="js-val" x={x(prep) + 8} y={top + 10}>
                   {fx(prep)}
                 </text>
-                <text className="js-val" x={x(r.tokenization!) + 8} y={top + 26}>
-                  {fx(r.tokenization!)}
+                <text className="js-val" x={x(r.tokenization) + 8} y={top + 26}>
+                  {fx(r.tokenization)}
                 </text>
               </g>
             );
@@ -255,7 +255,7 @@ export function TokenizerSpread({ title, focus }: FigureProps & { focus: SpeedSl
       </div>
       <p className="nl-note">
         The same change runs on every model, and each model has its own tokenizer. Data prep
-        speedups stay between 7.25 and 8.04 times; text tokenization alone ranges from 5.09 to 6.93
+        speedups range from 7.25 to 9.34 times; text tokenization alone ranges from 5.09 to 7.54
         times.
       </p>
     </div>

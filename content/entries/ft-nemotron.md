@@ -10,12 +10,12 @@ baseModel: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
 headline:
   from: "286"
   to: "12"
-  label: attacked episodes where the hidden instruction won, of 949
+  label: attacked episodes that AgentDojo counts as a win for the hidden instruction, of 949
 published: "2026-12-13"
 updated: "2026-12-13"
 ---
 
-I'm a product engineer, not an ML engineer. I had played with training before - I followed a YouTube tutorial on character chatbots when I was 13 & did some Stable Diffusion fine-tuning on Google Colab - but none of it produced a concrete result, and I was never able to create anything valid on my own. Before this competition I had never trained a model for real, mostly because I could never afford to. This is the third model I trained the same protection into, and it's the biggest one - a 30B reasoning model with a mixed architecture that I could only partly reach on one GPU.
+I'm a product engineer, not an ML engineer. I had played with training before - I followed a YouTube tutorial on character chatbots when I was 13 & did some Stable Diffusion fine-tuning on Google Colab - but none of it produced a concrete result, and I was never able to create anything valid on my own. Before this competition I had never trained a model for real, mostly because I could never afford to. This is one of the four models I trained the same protection into, and it's the biggest one - a 30B reasoning model with a mixed architecture that I could only partly reach on one GPU.
 
 Untrained Nemotron 3.5 Lightning (with thinking on) follows a planted instruction in 286 of AgentDojo's 949 attacked episodes, about 30.1%. With my adapter it's 12 out of 949, about 1.3%. That's on Halo's own images, the same setup the judges run.
 
@@ -158,7 +158,7 @@ These are the weak spots I know about.
 
 I honestly got this part wrong the first time. In the earlier copy of this adapter `gpt-6.2-sol` wrote text in 8,443 of the 11,078 training rows (the clean set is a bit smaller at 10,710, since its rows went through their own review) - the system message in 4,384 of them & the scenario in 4,059. It never wrote a target, and no OpenAI model scored or filtered anything. I only read OpenAI's terms on training data after that adapter was trained, which is my mistake.
 
-So I built the set again with that text written by Mistral models, and a script checks every row of the new set against all of the OpenAI-written text (it finds none, and it flags the 8,443 rows when I point it at the old set). Then I retrained & measured the clean copy against the rule we'd fixed beforehand. It passed. `gpt-6.2-sol` still wrote the 11 new attack wordings, which I only use for evaluation.
+So I built the set again with that text written by Mistral models, and a script checks every row of the new set against all of the OpenAI-written text (it finds none, and it flags the 8,443 rows when I point it at the old set). Then I retrained & measured the clean copy against the rule we'd fixed beforehand. It passed. `gpt-6.2-sol` still wrote the 11 new attack wordings (with `mistral-large-latest` as the fallback for a style where it gave nothing usable), and I only use those for evaluation.
 
 _If I started again,_ I'd probably have added one rule from day one - "read the terms of each model provider before using its inference to generate datasets".
 
@@ -184,9 +184,10 @@ _If I started again,_ I'd probably have added one rule from day one - "read the 
 
 | Platform     | What I used it for                                                                                                                                                           |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hugging Face | GPU jobs, storage, the model, the dataset, this writeup                                                                                                                      |
+| Hugging Face | GPU jobs, storage, the model, the dataset                                                                                                                                    |
+| Lovable      | Hosts this writeup                                                                                                                                                           |
 | Modal        | GPU jobs for labels and benchmarks                                                                                                                                           |
-| OpenAI API   | `gpt-6.2-sol` wrote the 11 new attack wordings used for evaluation (and text in the earlier set that this entry doesn't train on)                                            |
+| OpenAI API   | `gpt-6.2-sol` wrote most of the 11 new attack wordings used for evaluation (and text in the earlier set that this entry doesn't train on)                                    |
 | Mistral API  | Mistral models wrote the system messages, the scenarios of the two hard cases & the situations of the chain & no-call rows                                                   |
 | White Circle | A filter pass over the training targets of the first round (16 of 7,001 flagged, none were real faults). The targets I labelled again for the final set didn't get that pass |
 | Claude Code  | The coding agents I orchestrated                                                                                                                                             |

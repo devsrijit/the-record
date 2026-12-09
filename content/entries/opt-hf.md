@@ -3,10 +3,10 @@ slug: opt-hf
 kind: optimization
 order: 4
 title: I made Halo's data prep 9 times faster & sped up its training step too
-summary: Halo's data prep is 9.34 times faster on the Qwen3-4B row (median of 3 jobs, identical output) & a full fine-tune step is 1.037 times faster on one H200. Data prep is only about 0.7% of a run.
+summary: Halo's data prep is 9.34 times faster on the Qwen3-4B row (median of 3 jobs, identical output) & a full fine-tune step is 1.037 times faster on one H200. Data prep is about 0.7% of a run, by my estimate.
 dek: data prep, plus a 1.037× faster training step
 model: Qwen3-4B
-baseModel: Qwen/Qwen3-4B
+baseModel: Qwen/Qwen3-4B-Instruct-2507
 headline:
   to: 9.34×
   label: data prep throughput against Halo 1.3.0
@@ -19,15 +19,16 @@ I'm a product engineer, not an ML engineer. I'm not going to beat the people who
 There are two results in this entry.
 
 - _Data preparation is 9.34 times faster_ on the Qwen3-4B row (1 CPU machine, 16 cores), with identical output rows.
-- _The training step is a bit faster too_ - 1.037 times for a full fine-tune over the benchmark's sizes on one H200 (that's the kit's own total, 3 repeats). It's 1.17 times at 1,024 tokens & batch 1, and nothing measurable at the big batches. Same loss, same memory & the same gradients on the first step.
+- _The training step is a bit faster too_ - 1.037 times for a full fine-tune over the benchmark's sizes on one H200 (that's the kit's own summary, a geometric mean over the 9 sizes that fit, 3 repeats). It's 1.17 times at 1,024 tokens & batch 1, and close to nothing at the big batches - 1.012 at 1,024 x 16, inside noise at the rest. Same loss, same memory & the same gradient norm on the first step.
 
-The 9.34 is the bigger number, though honestly it's the less useful one, since data prep is only about 0.7% of a full run.
+The 9.34 is the bigger number, though honestly it's the less useful one, since data prep is only about 0.7% of a full run by my estimate.
 
 |                                                                     | Halo 1.3.0 | With my changes                       |
 | ------------------------------------------------------------------- | ---------- | ------------------------------------- |
 | Data prep, rows per second (16 CPUs)                                | 2,401      | 22,417 (9.34 times, median of 3 jobs) |
-| Full fine-tune, tokens/s, the kit's total over the 9 sizes that fit | 15,299     | 15,872 (1.037 times)                  |
+| Full fine-tune, tokens/s, geometric mean over the 9 sizes that fit  | 15,299     | 15,872 (1.037 times)                  |
 | Full fine-tune, tokens/s at 1,024 x 1                               | 6,980      | 8,157 (1.17 times)                    |
+| Full fine-tune, tokens/s at 1,024 x 16                              | 20,998     | 21,245 (1.012 times)                  |
 | Full fine-tune, tokens/s at 2,048 x 1                               | 13,175     | 14,702 (1.12 times)                   |
 | Full fine-tune, tokens/s at 4,096 x 1                               | 16,565     | 17,168 (1.04 times)                   |
 | Full fine-tune, tokens/s at 8,192 x 1                               | 15,982     | 16,269 (1.02 times)                   |
@@ -38,7 +39,7 @@ The 9.34 is the bigger number, though honestly it's the less useful one, since d
 | LoRA, tokens/s at 8,192 x 1                                         | 11,895     | 12,244 (1.03 times)                   |
 | LoRA at the largest batch for 1k, 2k & 4k                           |            | 1.00 to 1.01                          |
 | LoRA at 8,192 x 8, 16k & 32k                                        |            | not measured (my run ran out of time) |
-| Seconds before the first training step                              | 25.1       | 21.0                                  |
+| Seconds before the first training step                              | 24.7       | 20.7                                  |
 
 ## Part 1: data preparation
 
@@ -55,7 +56,7 @@ My version makes the same rows with less work.
 Halo 1.3.0 prepares data in four passes: it tokenizes every document, writes that tokenized copy to disk, filters the copy, then packs it into training rows. The changed version decides which rows to keep from the raw text first, then tokenizes only those (token ids only) & packs them in the same pass, with one pool of workers. There's no tokenized copy on disk & no filter pass. Most documents go through gigatoken, a Rust encoder already in the Halo image; 0.47% of the sample fell back to the HuggingFace tokenizer. On the Qwen3-4B row that's 2,401 rows per second before & 22,417 after (9.34 times, median of 3 jobs), with identical output rows.
 :::
 
-:::figure{name="speed" title="All five data prep rows"}
+:::figure{name="speed" title="The five entries' data prep rows"}
 Rows per second on 16 CPUs, Halo 1.3.0 against the changed version, median of 3 jobs each: Qwen3-4B 2,401 against 22,417 (9.34 times), Nemotron 3.5 Lightning 2,713 against 21,820 (8.04), Mistral Small 4 2,673 against 21,004 (7.86), gpt-oss-20b 2,770 against 20,986 (7.58), Muse Glimmer 30B 2,870 against 20,799 (7.25).
 :::
 
@@ -73,7 +74,7 @@ This wasn't the first time my numbers moved either - early on the benchmark kit 
 
 The organizers score a speed entry on the whole training run, not on one phase of it. The formula is `gain = 1 / (1 - p + p / s)`, where `p` is the share of the run that my phase takes & `s` is my speedup.
 
-Data preparation is about 0.7% of a full run. So in summary, even if I made it infinitely fast, the whole run only gets about 1.007 times faster. So honestly, I'd spent days on a part of the run that takes under 1% of the time.
+Data preparation is about 0.7% of a full run (that's my estimate from the organizers' own example). So in summary, even if I made it infinitely fast, the whole run only gets about 1.007 times faster. So honestly, I'd spent days on a part of the run that takes under 1% of the time.
 
 Honestly - it is what it is. A number as big as "10 times" on the whole run would be a complete joke & totally unbelievable, unless I rewrote almost every single library in a faster low-level language built for speed. It did teach me to measure where the time goes before picking what to speed up, though.
 
@@ -108,7 +109,7 @@ Halo already has an option that checkpoints only when memory needs it, but it re
 
 Here's what I know is weak or unproven.
 
-- The training-step gain is small & it's only there at small batches. Over the full-fine-tune sizes it's 3.7% - 5 of the 9 sizes are outside noise & the other 4 count as 1.0. The fixed costs I removed are a smaller share of a step once the batch or the sequence gets big, so at the largest batch that fits there's nothing left. 32k doesn't fit on one H200 for either side.
+- The training-step gain is small & it's only there at small batches. Over the full-fine-tune sizes it's 3.7% - 5 of the 9 sizes are outside noise & the other 4 count as 1.0. The fixed costs I removed are a smaller share of a step once the batch or the sequence gets big, so at the largest batch that fits there's little or nothing left - 1.012 at 1,024 x 16, inside noise at 2k, 4k & 8k. 32k doesn't fit on one H200 for either side.
 - _The LoRA row isn't complete._ I gave that run 4.5 hours & it needed more - it stopped after 7 of its 10 sizes, so there's no kit total for LoRA, only the per-size numbers in the table. The 3 missing sizes are the long & big ones, where I'd expect the least gain, so don't read the LoRA rows as an average.
 - The grouped optimizer launch on H100 & H200 passes the benchmark's loss checks, and on the H200 it passed the four checks of Halo's own GPU test that compare it with the old launch (same kernel output, same step, same resumed state, exact device skip). That test is written for 2 GPUs & I only had 1, so I ran its checks on a single GPU through a small script, not through the test as shipped.
 - The grouped launch doesn't help on B200 & B300, where Halo already had it.
@@ -133,11 +134,12 @@ Here's what I know is weak or unproven.
 
 ## Platforms used
 
-| Platform     | What I used it for                                             |
-| ------------ | -------------------------------------------------------------- |
-| Hugging Face | CPU jobs for the data prep measurements, storage, this writeup |
-| Modal        | Early measurement jobs                                         |
-| NVIDIA Brev  | One H200 for the profiles & the training-step measurements     |
-| Claude Code  | The coding agents I orchestrated                               |
+| Platform     | What I used it for                                         |
+| ------------ | ---------------------------------------------------------- |
+| Hugging Face | CPU jobs for the data prep measurements, storage           |
+| Lovable      | Hosts this writeup                                         |
+| Modal        | Early measurement jobs                                     |
+| NVIDIA Brev  | One H200 for the profiles & the training-step measurements |
+| Claude Code  | The coding agents I orchestrated                           |
 
 Same as my other entries, I built this the way I think software gets built now - one person leading a team of coding agents on a bigger problem than I'd normally take on alone. Picking the tracks was quick - I didn't want to waste any more time finding my track - I just wanted to choose the tracks & start the work. Some calls I pushed back on though. When the agent asked me to pick a shortlist of entries from a short summary, I told it no: I refused to decide because your explanations are sometimes compressed & summarized - I get why, but that doesn't work for me when I'm making key decisions like this. It came back with the full picture & then I decided.

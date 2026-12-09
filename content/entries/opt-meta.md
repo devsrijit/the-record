@@ -6,7 +6,7 @@ title: I made Halo's data prep for Muse Glimmer 30B 7.25 times faster
 summary: "My opt-hf data prep change on Muse Glimmer 30B's row: 2,870 to 20,799 rows per second on 16 CPUs, 7.25 times (median of 3 jobs), identical output. Muse Spark Open measured 7.68 times."
 dek: data prep; one fast job, and why the median ignores it
 model: Muse Glimmer 30B
-baseModel: meta/muse-glimmer-30b
+baseModel: meta-models/Muse-Glimmer-30B
 headline:
   to: 7.25×
   label: data prep throughput against Halo 1.3.0
@@ -70,9 +70,11 @@ The optimizer & trainer changes aren't specific to one model, so I'd expect them
 
 ## Platforms used
 
-| Platform     | What I used it for                                   |
-| ------------ | ---------------------------------------------------- |
-| Hugging Face | CPU jobs for the measurements, storage, this writeup |
-| Claude Code  | The coding agents I orchestrated                     |
+| Platform     | What I used it for                     |
+| ------------ | -------------------------------------- |
+| Hugging Face | CPU jobs for the measurements, storage |
+| Modal        | Profiles & early measurement jobs      |
+| Lovable      | Hosts this writeup                     |
+| Claude Code  | The coding agents I orchestrated       |
 
 Same as my other entries, I built this the way I think software gets built now - one person leading a team of coding agents on a bigger problem than I'd normally take on alone.

@@ -10,12 +10,12 @@ export type SpeedDetail = {
   model: string;
   /** Data prep speedup in each of the three jobs, in run order. */
   jobs: readonly [number, number, number];
-  /** Text tokenization speedup, one job of 5 repeats. Not measured on the Qwen3-4B row. */
-  tokenization: number | null;
+  /** Text tokenization speedup, one job of 5 repeats. */
+  tokenization: number;
 };
 
 export const SPEED_DETAIL: readonly SpeedDetail[] = [
-  { slug: "opt-hf", model: "Qwen3-4B", jobs: [9.336, 9.602, 8.821], tokenization: null },
+  { slug: "opt-hf", model: "Qwen3-4B", jobs: [9.336, 9.602, 8.821], tokenization: 7.54 },
   {
     slug: "opt-nemotron",
     model: "Nemotron 3.5 Lightning",
