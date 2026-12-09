@@ -33,9 +33,11 @@ function EntryRow({ entry, current }: { entry: EntryMeta; current: boolean }) {
       className="entry-row"
       aria-current={current ? "page" : undefined}
     >
-      <span className="t">{entry.model}</span>
-      <span className="d">{entry.dek}</span>
-      <span className="k num" data-kind={entry.kind}>
+      <span className="t">{entry.slug}</span>
+      <span className="d">
+        {entry.model} · {entry.dek}
+      </span>
+      <span className="k num">
         <span className="sr-only">{headline.label}: </span>
         {headline.from !== undefined && (
           <>

@@ -24,7 +24,7 @@ import {
 } from "@/data/episodes";
 import { FINETUNES } from "@/data/results";
 import { formatPercent } from "@/lib/format";
-import { useReducedMotion, useSeenOnce, useWidth } from "@/lib/hooks";
+import { useReducedMotion, useWidth } from "@/lib/hooks";
 import { clamp } from "@/lib/math";
 
 type Block = {
@@ -100,18 +100,29 @@ export function EpisodeMatrix({
   const [touched, setTouched] = useState(false);
   const reduce = useReducedMotion();
   const box = useRef<HTMLDivElement>(null);
-  const figure = useRef<HTMLDivElement>(null);
   const width = useWidth(box);
-  const seen = useSeenOnce(figure);
   const layout = useMemo(() => (width > 0 ? computeLayout(width) : null), [width]);
   const count = attackCount(model, run);
 
-  // Once the grid is in view, show the adapter run, unless the reader has already chosen.
+  // Switch to the adapter run once the dots reach the middle of the screen and stay there for a
+  // moment, unless the reader has already chosen. Scrolling away first cancels the switch.
   useEffect(() => {
-    if (!seen || touched || reduce) return;
-    const timer = setTimeout(() => setRun(1), 3200);
-    return () => clearTimeout(timer);
-  }, [seen, touched, reduce]);
+    const node = box.current;
+    if (!node || touched || reduce) return;
+    let timer = 0;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        clearTimeout(timer);
+        if (entry?.isIntersecting) timer = window.setTimeout(() => setRun(1), 1600);
+      },
+      { rootMargin: "-30% 0px -30% 0px" },
+    );
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      clearTimeout(timer);
+    };
+  }, [touched, reduce]);
 
   const modelOptions = models.map((key) => ({
     value: key,
@@ -119,7 +130,7 @@ export function EpisodeMatrix({
   }));
 
   return (
-    <div className="fig" ref={figure}>
+    <div className="fig">
       <div className="fighead">
         <div className="figtitle">
           {title} <span>· AgentDojo 0.1.35</span>

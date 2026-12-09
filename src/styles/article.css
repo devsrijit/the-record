@@ -172,7 +172,7 @@
 
 .figure {
   margin: 48px auto 56px;
-  max-width: 1000px;
+  max-width: 880px;
 }
 
 .fig {
@@ -296,8 +296,9 @@
 
 /* ---------- results table ---------- */
 
+/* Tables and lists share the prose column, so text and data line up on one measure. */
 .models {
-  max-width: 1000px;
+  max-width: 660px;
   margin: 36px auto 8px;
 }
 
@@ -363,15 +364,13 @@
   letter-spacing: 0;
 }
 
-/* Both columns count attacks that got through. */
-.models .v.a,
-.models .v.b {
-  color: var(--atk-text);
+/* Untrained in grey, with the adapter in hot pink: the pink is what is left getting through. */
+.models .v.a {
+  color: var(--soft);
 }
 
-/* The untrained count is the "from" value: a dimmer pink, still above 4.5:1. */
-.models .v.a {
-  color: rgb(var(--atk-rgb) / 0.78);
+.models .v.b {
+  color: var(--atk-text);
 }
 
 .models .c {
@@ -395,7 +394,7 @@
 /* ---------- entries index ---------- */
 
 .entries {
-  max-width: 1000px;
+  max-width: 660px;
   margin: 28px auto 0;
 }
 
@@ -421,7 +420,7 @@
 
 .entry-row {
   display: grid;
-  grid-template-columns: 200px 1fr auto 20px;
+  grid-template-columns: 150px 1fr auto 20px;
   gap: 18px;
   align-items: center;
   padding: 17px 6px;
@@ -430,7 +429,7 @@
 }
 
 .entry-row .t {
-  font: 500 15px var(--sans);
+  font: 500 13.5px var(--mono);
   color: var(--hi);
 }
 
@@ -450,11 +449,6 @@
   letter-spacing: var(--num-tr);
 }
 
-/* On a fine-tune row both numbers count attacks that got through. */
-.entry-row .k[data-kind="finetune"] {
-  color: var(--atk-text);
-}
-
 .entry-row .k .num-arrow {
   margin: 0 0.2em;
   color: var(--faint);
@@ -470,9 +464,7 @@
 }
 
 .entry-row[aria-current="page"] .t::after {
-  content: "you are here";
-  display: block;
-  font-size: 12.5px;
+  content: " · you are here";
   font-family: var(--sans);
   font-weight: 400;
   color: var(--muted);

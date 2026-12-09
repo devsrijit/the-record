@@ -5,10 +5,10 @@ import { formatInt } from "@/lib/format";
 import { useInView, useReducedMotion } from "@/lib/hooks";
 
 /**
- * Seconds for one crossing at the fastest measured rate. Every other ball takes proportionally
- * longer, so the arrival times keep the measured ratio. Each ball crosses once, then stops.
+ * Seconds for one leg of a lane at the fastest measured rate. Every other ball takes
+ * proportionally longer, so the number of round trips keeps the measured ratio.
  */
-const LEG = 0.7;
+const LEG = 0.55;
 const FASTEST = Math.max(...SPEED.map((row) => row.mine));
 const legOf = (rowsPerSecond: number) => `${((LEG * FASTEST) / rowsPerSecond).toFixed(3)}s`;
 const BAR_MAX = 24000;
@@ -33,7 +33,7 @@ export function SpeedLanes({ title, focus }: SpeedLanesProps) {
           {title} <span>· rows per second, 16 CPUs</span>
         </div>
         <div className="note">
-          {bars ? "higher is better" : "each ball crosses once, at its measured rate"}
+          {bars ? "higher is better" : "each ball moves at its measured rate"}
         </div>
       </div>
       <div className="sp" data-run={running} data-has-focus={focus !== undefined}>
@@ -63,11 +63,11 @@ export function SpeedLanes({ title, focus }: SpeedLanesProps) {
       <div className="figfoot">
         <div className="legend">
           <span>
-            <i className="dot g" />
+            <i className={bars ? "dot g" : "dot w"} />
             Halo 1.3.0, as shipped
           </span>
           <span>
-            <i className="dot w" />
+            <i className={bars ? "dot w" : "dot p"} />
             with my changes
           </span>
         </div>

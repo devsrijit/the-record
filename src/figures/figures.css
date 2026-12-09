@@ -333,7 +333,7 @@
   top: 50%;
   width: calc(100% - var(--bs));
   height: 0;
-  animation: pp var(--leg) linear 1 both;
+  animation: pp var(--leg) linear infinite alternate both;
   animation-play-state: paused;
   will-change: transform;
 }
@@ -349,11 +349,11 @@
   width: var(--bs);
   height: var(--bs);
   border-radius: 50%;
-  background: rgb(255 255 255 / 0.38);
+  background: #fff;
 }
 
 .sp .lane.mine .pp i {
-  background: #fff;
+  background: var(--atk);
 }
 
 @keyframes pp {
@@ -980,4 +980,8 @@ table.prep[data-play="true"] .prep-cell:not(.none)::after {
   stroke: var(--card);
   stroke-width: 5px;
   stroke-linejoin: round;
+}
+
+.dot.p {
+  background: var(--atk);
 }
