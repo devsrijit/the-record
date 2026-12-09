@@ -80,6 +80,11 @@
 }
 
 /* The body grid: text in the reading column, figures and tables wider. */
+/* The grid sets the reading measure itself, so it drops .prose's max-width. */
+.entry-body.prose {
+  max-width: none;
+}
+
 .entry-body {
   display: grid;
   grid-template-columns:

@@ -42,7 +42,11 @@ I had already trained this protection into Ministral 8B by then, and I wanted to
 
 ## Only 29 of 52 layers
 
-Nemotron 3.5 Lightning isn't a plain transformer. It has 6 attention layers, 23 Mamba layers & 23 mixture-of-experts layers. On one H200 I could put LoRA adapters on the first two kinds, which is 29 layers. The 23 mixture-of-experts layers have no adapter, because Halo's expert LoRA for this model family doesn't give an adapter file that vLLM can serve.
+Nemotron 3.5 Lightning isn't a plain transformer. Its 52 layers come in three kinds: 23 Mamba layers, 6 attention layers & 23 mixture-of-experts layers. I put LoRA adapters on the first two kinds, which is 29 layers. The 23 mixture-of-experts layers have no adapter, because Halo's expert LoRA for this model family doesn't give an adapter file that vLLM can serve - and the benchmark runs the model on vLLM.
+
+:::figure{name="nemotron-layers" title="Where the adapter sits"}
+Nemotron 3.5 Lightning has 52 decoder layers, in a fixed pattern: Mamba-2 and mixture-of-experts layers take turns, and an attention layer sits at 5, 12, 19, 26, 33 & 42. The adapter (rank 64) is on the 23 Mamba-2 layers (in_proj & out_proj) and the 6 attention layers (q, k, v & o_proj): 29 layers, 36,581,376 trainable parameters, 0.12% of the model. The 23 mixture-of-experts layers - 128 experts each, 6 used per token, plus 1 shared - have none.
+:::
 
 I didn't catch this myself - a second agent that I had running on the side did. I think it's a must to have multiple agents working together on all kinds of problems. A single model = a single bias = a single fixed focus. Multiple agents can pull attention elsewhere, in parallel.
 

@@ -5,8 +5,8 @@
   margin: 0 auto;
 }
 
-.prose p,
-.prose li {
+/* Body text only: figures set their own type. */
+.prose :is(p, li):not(.figure *) {
   font-size: 16px;
   line-height: 23.2px;
   letter-spacing: -0.005em;
@@ -14,7 +14,7 @@
   text-wrap: pretty;
 }
 
-.prose p {
+.prose p:not(.figure *) {
   margin: 0 0 20px;
 }
 
