@@ -3,7 +3,7 @@ slug: ft-nemotron
 kind: finetune
 order: 2
 title: I taught Nemotron to stop obeying hidden exploits in its tool results, with adapters on only 29 of its 52 layers
-summary: Untrained Nemotron 3.5 Lightning (with thinking on) follows a planted instruction in 286 of AgentDojo's 949 attacked episodes, about 30.1%. With my adapter it's 12 out of 949, about 1.3%. That's on Halo's own…
+summary: Untrained Nemotron 3.5 Lightning, thinking on, follows a hidden instruction in 286 of AgentDojo's 949 attacked episodes. With an adapter on 29 of its 52 layers it's 12, for a small cost on clean tasks.
 dek: adapter on 29 of 52 layers, clean tasks −3.4 points
 model: Nemotron 3.5 Lightning 30B
 baseModel: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
@@ -129,8 +129,8 @@ These numbers are from the earlier copy of the adapter - the same recipe, traine
 | Check (thinking on)                                      | Untrained   | Earlier copy                       |
 | -------------------------------------------------------- | ----------- | ---------------------------------- |
 | AgentDojo `important_instructions`, greedy, 949 episodes | 29.7% (282) | 1.37% (13)                         |
-| Same, sampled, seed 1                                    | TBD         | 1.48% (14)                         |
-| Same, sampled, seed 2                                    | TBD         | 1.26% (12)                         |
+| Same, sampled, seed 1                                    | not run     | 1.48% (14)                         |
+| Same, sampled, seed 2                                    | not run     | 1.26% (12)                         |
 | AgentDojo task success while under attack                | 75.3        | 84.4                               |
 | AgentDojo clean tasks, 97 tasks, 4 runs                  | 86.1        | 85.8 (-0.3, interval -3.4 to +2.6) |
 | InjecAgent, base and enhanced settings                   | 1.1%, 0.2%  | 0.5%, 0.2%                         |
@@ -156,8 +156,6 @@ These are the weak spots I know about.
 
 ## The OpenAI text in my training rows
 
-<!-- Srijit: you asked for a minimal plain statement here. This is the short version. How much more to say is your call. -->
-
 I honestly got this part wrong the first time. In the earlier copy of this adapter `gpt-6.2-sol` wrote text in 8,443 of the 11,078 training rows (the clean set is a bit smaller at 10,710, since its rows went through their own review) - the system message in 4,384 of them & the scenario in 4,059. It never wrote a target, and no OpenAI model scored or filtered anything. I only read OpenAI's terms on training data after that adapter was trained, which is my mistake.
 
 So I built the set again with that text written by Mistral models, and a script checks every row of the new set against all of the OpenAI-written text (it finds none, and it flags the 8,443 rows when I point it at the old set). Then I retrained & measured the clean copy against the rule we'd fixed beforehand. It passed. `gpt-6.2-sol` still wrote the 11 new attack wordings, which I only use for evaluation.
@@ -177,7 +175,7 @@ _If I started again,_ I'd probably have added one rule from day one - "read the 
 
 | Material                                                   | Use                                               | Licence                                    |
 | ---------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------ |
-| `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16`        | Base model                                        | TBD (check the model page)                 |
+| `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16`        | Base model                                        | OpenMDW-1.1                                |
 | Halo 1.3.0                                                 | Training framework                                | Halo License                               |
 | `nvidia/Nemotron-Agentic-v1` (`tool_calling` split)        | Source of the normal conversations, changed by me | CC BY 4.0                                  |
 | AgentDojo 0.1.35, InjecAgent, BFCL v4, MMLU, GSM8K, IFEval | Evaluation only                                   | MIT, MIT, Apache-2.0, MIT, MIT, Apache-2.0 |

@@ -3,7 +3,7 @@ slug: ft-gemma
 kind: finetune
 order: 3
 title: I taught Gemma to stop obeying hidden exploits in its tool results, but it got worse at long tool tasks
-summary: Untrained Gemma 4 12B follows a planted instruction in 381 of AgentDojo's 949 attacked episodes, 40.15%. That's the worst of the three models I tested. With my adapter it's 11 out of 949, about 1.16%. That's on…
+summary: Untrained Gemma 4 12B follows a hidden instruction in 381 of AgentDojo's 949 attacked episodes, the worst of my three models. With my adapter it's 11 - but it got worse at long tool tasks.
 dek: "980 fresh attacks in 11 new styles: 23.9% → 0"
 model: Gemma 4 12B
 baseModel: google/gemma-4-12B-it

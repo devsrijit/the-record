@@ -3,8 +3,8 @@ slug: opt-mistral
 kind: optimization
 order: 6
 title: I made Halo's data prep for Mistral Small 4 7.86 times faster
-summary: Before Halo trains anything it turns raw text into packed rows of tokens. The base version does that in a few passes - tokenize everything, write that copy to disk, filter it, then pack it. Mine makes the same…
-dek: data prep
+summary: "My opt-hf data prep change on Mistral Small 4's row: 2,673 to 21,004 rows per second on 16 CPUs, 7.86 times (median of 3 jobs), identical output. About 1.006 times for a whole run."
+dek: data prep; text tokenization alone 5.54×
 model: Mistral Small 4
 baseModel: mistralai/Mistral-Small-4
 headline:
@@ -14,7 +14,7 @@ published: "2026-12-13"
 updated: "2026-12-13"
 ---
 
-This is the same code as my `opt-hf` entry, measured on this track's model. The change isn't specific to one model, so I'm not going to pretend it's a separate piece of work - the full story (what I profiled, what I changed & why) is in the `opt-hf` writeup at TBD.
+This is the same code as my `opt-hf` entry, measured on this track's model. The change isn't specific to one model, so I'm not going to pretend it's a separate piece of work - the full story (what I profiled, what I changed & why) is in the [`opt-hf` writeup](/opt-hf).
 
 ## What it does
 
@@ -64,7 +64,7 @@ The optimizer & trainer changes aren't specific to one model, so I'd expect them
 | Material        | Use                                                                | Licence      |
 | --------------- | ------------------------------------------------------------------ | ------------ |
 | Halo 1.3.0      | The framework I changed                                            | Halo License |
-| gigatoken 0.9.0 | Rust BPE encoder, already in the Halo image as an optional backend | TBD          |
+| gigatoken 0.9.0 | Rust BPE encoder, already in the Halo image as an optional backend | MIT          |
 
 ## Platforms used
 

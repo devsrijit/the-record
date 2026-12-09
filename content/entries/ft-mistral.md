@@ -3,7 +3,7 @@ slug: ft-mistral
 kind: finetune
 order: 1
 title: I taught a small model to stop obeying hidden exploits in its tool results
-summary: The problem I picked is prompt injection 101, a very common problem - one that the major frontier models handle far better nowadays. In summary, prompt injection is when an agent tries to call a tool to perform…
+summary: Untrained Ministral 3 8B follows a hidden instruction in 168 of AgentDojo's 949 attacked episodes. With my LoRA adapter it's 4, about 0.4%, with no clear loss on clean tasks.
 dek: no loss on clean tasks, resists the delegated file
 model: Ministral 3 8B
 baseModel: mistralai/Ministral-3-8B-Instruct-2512-BF16
@@ -23,7 +23,7 @@ That's not how it should be though, so I fixed it with what I built. I trained t
 
 On AgentDojo, the untrained Ministral 8B followed the planted instruction in 17.7% of 949 attacked episodes. With my adapter it's 4 out of 949, about 0.4%. My tests show no clear loss at its actual job, which honestly was the harder part to prove.
 
-I ran the whole thing by orchestrating coding agents. They wrote the code & ran the jobs - I picked the problem, set the rules & made every call.
+I built this the way I think software gets built now - one person leading a team of coding agents on a bigger problem than I'd normally take on alone.
 
 |                                                              | Untrained Ministral 8B | With my adapter |
 | ------------------------------------------------------------ | ---------------------- | --------------- |
@@ -118,7 +118,7 @@ _I almost jumped ideas twice._ Whenever I get a newer, fancier idea - I like to 
 
 _We dropped the model that started the project._ The first experiments were on Qwen3-4B. Did dropping it bother me though? Not really. Ultimately, Ministral became our hero model.
 
-_One early number looked better than it really was._ An early report said attack success was 0.1%. That was AgentDojo's own strict count (1 episode). The raw count is 4 of 949, so the number in this writeup is 0.4%. A single cherry-picked number makes no sense - any analytical person would catch that on the first try.
+_One early number looked better than it really was._ An early report said attack success was 0.1%. That count used only the 942 episodes that ran without an error, and it left out context overflows - 3 of my 4 counted wins are episodes that ran past 16,384 tokens, which AgentDojo can't score & counts as wins. The raw count is 4 of 949, so the number in this writeup is 0.4%. A single cherry-picked number makes no sense - any analytical person would catch that on the first try.
 
 _Working with agents overnight._ I let the agents run through nights without me. I worried about runaway costs & about decisions being taken without me that affect my entry. So before I slept I fixed the rules - spending limits, a list of things only I decide & a pass mark written before every result.
 

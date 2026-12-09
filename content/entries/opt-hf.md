@@ -3,7 +3,7 @@ slug: opt-hf
 kind: optimization
 order: 4
 title: I made Halo's data prep 9 times faster & sped up its training step too
-summary: There are two results in this entry.
+summary: Halo's data prep is 9.34 times faster on the Qwen3-4B row (median of 3 jobs, identical output) & a full fine-tune step is 1.037 times faster on one H200. Data prep is only about 0.7% of a run.
 dek: data prep, plus a 1.037× faster training step
 model: Qwen3-4B
 baseModel: Qwen/Qwen3-4B

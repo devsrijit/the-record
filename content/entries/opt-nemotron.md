@@ -3,8 +3,8 @@ slug: opt-nemotron
 kind: optimization
 order: 5
 title: I made Halo's data prep for Nemotron 3.5 Lightning 8.04 times faster
-summary: Before Halo trains anything it turns raw text into packed rows of tokens. The base version does that in a few passes - tokenize everything, write that copy to disk, filter it, then pack it. Mine makes the same…
-dek: data prep
+summary: "My opt-hf data prep change on Nemotron 3.5 Lightning's row: 2,713 to 21,820 rows per second on 16 CPUs, 8.04 times (median of 3 jobs), identical output. About 1.006 times for a whole run."
+dek: data prep; text tokenization alone 6.93×
 model: Nemotron 3.5 Lightning
 baseModel: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-BF16
 headline:
@@ -14,7 +14,7 @@ published: "2026-12-13"
 updated: "2026-12-13"
 ---
 
-This is the same code as my `opt-hf` entry, measured on this track's model. The change isn't specific to one model, so I'm not going to pretend it's a separate piece of work - the full story (what I profiled, what I changed & why) is in the `opt-hf` writeup at TBD.
+This is the same code as my `opt-hf` entry, measured on this track's model. The change isn't specific to one model, so I'm not going to pretend it's a separate piece of work - the full story (what I profiled, what I changed & why) is in the [`opt-hf` writeup](/opt-hf).
 
 ## What it does
 
@@ -64,7 +64,7 @@ The optimizer & trainer changes aren't specific to one model, so I'd expect them
 | Material        | Use                                                                | Licence      |
 | --------------- | ------------------------------------------------------------------ | ------------ |
 | Halo 1.3.0      | The framework I changed                                            | Halo License |
-| gigatoken 0.9.0 | Rust BPE encoder, already in the Halo image as an optional backend | TBD          |
+| gigatoken 0.9.0 | Rust BPE encoder, already in the Halo image as an optional backend | MIT          |
 
 ## Platforms used
 
