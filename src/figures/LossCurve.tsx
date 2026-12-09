@@ -140,19 +140,17 @@ export function LossCurve({ title, model }: LossCurveProps) {
             y1={M.top - 14}
             y2={HEIGHT - M.bottom}
           />
+          {/* Each epoch's mean is named in its label above the plot, so no text sits on the curve. */}
           <text className="lc-epoch-t" x={x(half) - 6} y={M.top - 18} textAnchor="end">
-            epoch 1
+            epoch 1 · mean {fmtLoss(means[0])}
           </text>
           <text className="lc-epoch-t" x={x(half) + 6} y={M.top - 18}>
-            epoch 2
+            epoch 2 · mean {fmtLoss(means[1])}
           </text>
 
           {means.map((v, i) => (
             <g key={i} className="lc-mean">
               <line x1={x(i * half)} x2={x((i + 1) * half)} y1={y(v)} y2={y(v)} />
-              <text x={x((i + 1) * half) - 6} y={y(v) - 6} textAnchor="end">
-                mean {fmtLoss(v)}
-              </text>
             </g>
           ))}
 

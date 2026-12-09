@@ -1,3 +1,14 @@
+/* Space Mono gives "." and "," a full monospace cell, so 7.25 reads as "7 . 25". Numbers take
+   only those two marks from Geist, which sets them narrow; every digit stays Space Mono. */
+@font-face {
+  font-family: "Num Marks";
+  src: url("../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2")
+    format("woff2-variations");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+002C, U+002E;
+}
+
 :root {
   /* Greys, from the brightest text down to the faintest. */
   --hi: #f9f9f9;
@@ -24,7 +35,7 @@
   --sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
   --mono: "Geist Mono Variable", ui-monospace, monospace;
   --serif: "Newsreader Variable", Georgia, serif;
-  --num: "Space Mono", ui-monospace, monospace;
+  --num: "Num Marks", "Space Mono", ui-monospace, monospace;
   --num-w: 400;
   --num-tr: -0.035em;
   --head: var(--serif);

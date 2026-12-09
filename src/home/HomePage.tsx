@@ -313,7 +313,7 @@ export function HomePage() {
 
             <section id="entries" className="entries-section">
               <div className="prose">
-                <h2>Eight entries</h2>
+                <h2>All eight entries</h2>
                 <p>Each writeup says what was measured, on what, and what wasn't.</p>
               </div>
               <EntryList />
@@ -390,7 +390,7 @@ function ResultsTable() {
                 {m.attacks.untrained}
                 <small>{formatPercent(m.attacks.untrained, 949, 1)}</small>
               </td>
-              <td className="v num">
+              <td className="v b num">
                 {m.attacks.adapter}
                 <small>{formatPercent(m.attacks.adapter, 949)}</small>
               </td>

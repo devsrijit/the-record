@@ -19,24 +19,33 @@ export function EntryPage({ doc }: { doc: EntryDoc }) {
         <article>
           <header className="entry-head">
             <span className="track">
-              <i className={meta.kind === "finetune" ? "dot" : "dot w"} />
-              {meta.slug}
+              {meta.kind === "finetune" ? "Fine-tuning entry" : "Speed entry"}
             </span>
             <h1>{meta.title}</h1>
             <p className="facts-line">
               <b>{SITE.author.name}</b> ·{" "}
               {meta.kind === "finetune" ? (
                 <>
-                  base model <b>{meta.model}</b> · trained and measured with{" "}
-                  <b>Halo {SITE.halo.version}</b>
+                  <span className="clause">
+                    base model <b>{meta.model}</b>
+                  </span>{" "}
+                  ·{" "}
+                  <span className="clause">
+                    trained and measured with <b>Halo {SITE.halo.version}</b>
+                  </span>
                 </>
               ) : (
                 <>
-                  a change to <b>Halo {SITE.halo.version}</b>, measured on <b>{meta.model}</b>
+                  <span className="clause">
+                    a change to <b>Halo {SITE.halo.version}</b>,
+                  </span>{" "}
+                  <span className="clause">
+                    measured on <b>{meta.model}</b>
+                  </span>
                 </>
               )}
             </p>
-            <div className="headline" aria-hidden="true">
+            <div className="headline" data-kind={meta.kind} aria-hidden="true">
               {headline.from !== undefined && (
                 <>
                   <span className="from">{headline.from}</span>

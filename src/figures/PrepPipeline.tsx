@@ -70,14 +70,14 @@ export function PrepPipeline({ title }: FigureProps) {
 
   const cell = (c: Cell, side: "halo" | "mine") =>
     c ? (
-      <td className="pp-cell" data-side={side} style={{ ["--pass" as string]: c.pass ?? 1 }}>
-        <span className="pp-pass">pass {c.pass}</span>
-        <span className="pp-text">{c.text}</span>
-        {c.detail && <span className="pp-detail">{c.detail}</span>}
+      <td className="prep-cell" data-side={side} style={{ ["--pass" as string]: c.pass ?? 1 }}>
+        <span className="prep-pass">pass {c.pass}</span>
+        <span className="prep-text">{c.text}</span>
+        {c.detail && <span className="prep-detail">{c.detail}</span>}
       </td>
     ) : (
-      <td className="pp-cell none" data-side={side}>
-        <span className="pp-text">not needed</span>
+      <td className="prep-cell none" data-side={side}>
+        <span className="prep-text">not needed</span>
       </td>
     );
 
@@ -88,13 +88,13 @@ export function PrepPipeline({ title }: FigureProps) {
           {title} <span>· Qwen3-4B, 16 CPUs, identical output rows</span>
         </div>
         {!reduce && (
-          <button type="button" className="pp-replay" onClick={replay}>
+          <button type="button" className="prep-replay" onClick={replay}>
             Replay
           </button>
         )}
       </div>
 
-      <table className="pp" data-play={play}>
+      <table className="prep" data-play={play}>
         <thead>
           <tr>
             <th scope="col">

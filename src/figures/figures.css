@@ -4,15 +4,15 @@
   display: flex;
   align-items: baseline;
   gap: 12px;
-  margin-top: 26px;
-  min-height: 58px;
+  margin-top: 24px;
+  min-height: 44px;
   flex-wrap: wrap;
 }
 
 .readout .n {
   font-family: var(--num);
   font-weight: var(--num-w);
-  font-size: 58px;
+  font-size: 44px;
   line-height: 0.9;
   letter-spacing: var(--num-tr);
   color: var(--hi);
@@ -26,12 +26,8 @@
 }
 
 .readout .pc {
-  font: 400 13px var(--mono);
-  color: var(--hi);
-  padding: 3px 8px;
-  border-radius: 6px;
-  background: rgb(var(--atk-rgb) / 0.14);
-  box-shadow: inset 0 0 0 1px rgb(var(--atk-rgb) / 0.28);
+  font: 400 14px var(--mono);
+  color: var(--atk-text);
 }
 
 .mx {
@@ -216,14 +212,6 @@
   letter-spacing: -0.01em;
 }
 
-.sp .lab small {
-  display: block;
-  font: 400 11.5px/16px var(--mono);
-  color: var(--muted);
-  margin-top: 3px;
-  letter-spacing: 0;
-}
-
 .sp .x {
   font-family: var(--num);
   font-weight: var(--num-w);
@@ -336,7 +324,7 @@
   top: 50%;
   width: calc(100% - var(--bs));
   height: 0;
-  animation: pp var(--leg) linear infinite alternate both;
+  animation: pp var(--leg) linear 1 both;
   animation-play-state: paused;
   will-change: transform;
 }
@@ -352,11 +340,11 @@
   width: var(--bs);
   height: var(--bs);
   border-radius: 50%;
-  background: #fff;
+  background: rgb(255 255 255 / 0.38);
 }
 
 .sp .lane.mine .pp i {
-  background: var(--atk);
+  background: #fff;
 }
 
 @keyframes pp {
@@ -393,10 +381,6 @@
   justify-content: space-between;
   font: 400 11px var(--mono);
   color: var(--faint);
-}
-
-.dot.p {
-  background: var(--atk);
 }
 
 @media (max-width: 820px) {
@@ -797,7 +781,7 @@
 
 /* ---------- opt-hf: the data prep pipeline, step by step ---------- */
 
-.pp {
+.prep {
   width: 100%;
   margin-top: 20px;
   border-collapse: separate;
@@ -807,7 +791,7 @@
   table-layout: fixed;
 }
 
-.pp thead th {
+.prep thead th {
   text-align: left;
   font-size: 13px;
   font-weight: 500;
@@ -815,23 +799,23 @@
   padding: 0 4px 4px;
 }
 
-.pp thead th span {
+.prep thead th span {
   display: block;
   margin-top: 2px;
   font: 400 11.5px var(--mono);
   color: var(--muted);
 }
 
-.pp thead th span i {
+.prep thead th span i {
   font-style: normal;
   white-space: nowrap;
 }
 
-.pp thead th:first-child {
+.prep thead th:first-child {
   width: 84px;
 }
 
-.pp tbody th {
+.prep tbody th {
   font: 400 11px var(--mono);
   color: var(--faint);
   text-align: left;
@@ -839,7 +823,7 @@
   padding-left: 4px;
 }
 
-.pp-cell {
+.prep-cell {
   position: relative;
   overflow: hidden;
   padding: 10px 12px 12px;
@@ -849,7 +833,7 @@
   vertical-align: top;
 }
 
-.pp-cell.none {
+.prep-cell.none {
   background: none;
   box-shadow: none;
   outline: 1px dashed rgb(255 255 255 / 0.16);
@@ -857,25 +841,25 @@
   vertical-align: middle;
 }
 
-.pp-cell.none .pp-text {
+.prep-cell.none .prep-text {
   color: var(--faint);
   font-size: 12.5px;
 }
 
-.pp-pass {
+.prep-pass {
   display: block;
   font: 400 10.5px var(--mono);
   color: var(--faint);
   margin-bottom: 3px;
 }
 
-.pp-text {
+.prep-text {
   display: block;
   font-size: 13.5px;
   color: var(--fg);
 }
 
-.pp-detail {
+.prep-detail {
   display: block;
   margin-top: 3px;
   font-size: 12px;
@@ -884,7 +868,7 @@
 }
 
 /* Each pass fills its cell's base line; Halo's four run one after another, the changed one at once. */
-.pp-cell:not(.none)::after {
+.prep-cell:not(.none)::after {
   content: "";
   position: absolute;
   left: 0;
@@ -896,16 +880,16 @@
   transform-origin: 0 50%;
 }
 
-.pp[data-play="false"] .pp-cell:not(.none)::after {
+.prep[data-play="false"] .prep-cell:not(.none)::after {
   transform: scaleX(0);
 }
 
-.pp[data-play="true"] .pp-cell:not(.none)::after {
-  animation: pp-fill 700ms cubic-bezier(0.65, 0, 0.25, 1) both;
+.prep[data-play="true"] .prep-cell:not(.none)::after {
+  animation: prep-fill 700ms cubic-bezier(0.65, 0, 0.25, 1) both;
   animation-delay: calc((var(--pass) - 1) * 760ms);
 }
 
-@keyframes pp-fill {
+@keyframes prep-fill {
   from {
     transform: scaleX(0);
   }
@@ -914,7 +898,7 @@
   }
 }
 
-.pp-replay {
+.prep-replay {
   font: 400 12.5px var(--sans);
   color: var(--soft);
   background: rgb(255 255 255 / 0.05);
@@ -927,43 +911,43 @@
     transform 160ms ease-out;
 }
 
-.pp-replay:hover {
+.prep-replay:hover {
   background: rgb(255 255 255 / 0.1);
 }
 
-.pp-replay:active {
+.prep-replay:active {
   transform: scale(0.97);
 }
 
 @media (max-width: 560px) {
   /* The step names stay in the table for screen readers; on phones the cells say enough. */
-  .pp thead th:first-child {
+  .prep thead th:first-child {
     width: 0;
     padding: 0;
   }
 
-  .pp tbody th {
+  .prep tbody th {
     width: 0;
     padding: 0;
     font-size: 0;
     overflow: hidden;
   }
 
-  .pp-text {
+  .prep-text {
     font-size: 13px;
   }
 
-  .pp-detail {
+  .prep-detail {
     font-size: 11.5px;
   }
 
-  .pp {
+  .prep {
     border-spacing: 6px 6px;
     margin-left: -6px;
     width: calc(100% + 12px);
   }
 
-  .pp-cell {
+  .prep-cell {
     padding: 8px 9px 10px;
   }
 }

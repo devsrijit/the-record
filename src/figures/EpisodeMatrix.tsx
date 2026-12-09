@@ -108,7 +108,7 @@ export function EpisodeMatrix({
   // Once the grid is in view, show the adapter run, unless the reader has already chosen.
   useEffect(() => {
     if (!seen || touched || reduce) return;
-    const timer = setTimeout(() => setRun(1), 1400);
+    const timer = setTimeout(() => setRun(1), 3200);
     return () => clearTimeout(timer);
   }, [seen, touched, reduce]);
 

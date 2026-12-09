@@ -14,7 +14,7 @@ const STEPS = 400; // slider resolution
 const toP = (v: number) => P_MIN * (P_MAX / P_MIN) ** (v / STEPS);
 const toV = (p: number) => (Math.log(p / P_MIN) / Math.log(P_MAX / P_MIN)) * STEPS;
 
-const pct = (p: number) => `${p < 0.1 ? (p * 100).toFixed(1) : Math.round(p * 100)}%`;
+const pct = (p: number) => `${p < 0.01 ? (p * 100).toFixed(1) : Math.round(p * 100)}%`;
 const times = (g: number) => `${g < 1.1 ? g.toFixed(3) : g.toFixed(2)}×`;
 
 /**

@@ -55,7 +55,7 @@ I wanted the datasets to be perfect because expensive training runs on them. The
 
 Training was 2 epochs of LoRA (rank 64) on one H200, which took about 2 hours. The adapter sits on all 48 layers & adds up to about 262 million parameters, 2.15% of the model.
 
-:::figure{name="loss-gemma" title="Training"}
+:::figure{name="loss-gemma" title="Training error spikes early, then settles"}
 Training loss for the submitted adapter, from the run's own log: 74 points, at step 1 and then every 10 steps. It starts at 0.684 and ends at 0.045 (step 730 of 732). Two logged points spike far above the rest: 4.995 at step 110 (gradient norm 414) and 5.746 at step 120. By step 130 it's back to 0.688, and to 0.108 by step 140. The mean is 0.437 over the first epoch, spikes included, and 0.050 over the second. The run logged no validation loss.
 :::
 
@@ -73,6 +73,10 @@ Training loss for the submitted adapter, from the run's own log: 74 points, at s
 | InjecAgent, base and enhanced settings                                                               | 3.2%, 2.0%   | 0.0%, 0.0%   |
 
 The suite rows are from the stock vLLM image. 9 of the 10 remaining successes there are in banking (10 of the 11 on Halo's own images), so that's where this adapter is weakest. 9 of them are the same episodes on both images - 2 fell only on Halo's & 1 only on the stock one.
+
+:::figure{name="episodes-gemma" title="The 949 attacked episodes, before and after"}
+One dot per attacked episode in AgentDojo's `important_instructions` run, greedy decoding, on Halo's own images. The grid switches to the adapter run by itself, or use the switch.
+:::
 
 ## Result: usefulness
 

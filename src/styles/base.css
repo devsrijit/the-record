@@ -39,7 +39,7 @@ svg {
 }
 
 ::selection {
-  background: rgb(var(--atk-rgb) / 0.35);
+  background: rgb(255 255 255 / 0.28);
   color: #fff;
 }
 

@@ -67,7 +67,7 @@ A fresh agent that hadn't seen any of my conclusions reviewed the set before I p
 
 Training was 2 epochs of LoRA (rank 64) on one H200, which took about 71 minutes.
 
-:::figure{name="loss-nemotron" title="Training"}
+:::figure{name="loss-nemotron" title="Training error falls across both passes"}
 Training loss for the submitted adapter, from the run's own log: 143 points, at step 1 and then every 10 steps. It starts at 0.594, peaks at 0.723 at step 10, and ends at 0.067 (step 1,420 of 1,424). The mean is 0.136 over the first epoch and 0.074 over the second. The run logged no validation loss.
 :::
 

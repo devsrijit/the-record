@@ -38,7 +38,7 @@ export function SiteFooter() {
             className="pill white"
             onClick={onHomeSectionClick("entries")}
           >
-            Read the entries
+            All eight entries
           </Link>
           <a className="pill ghost" href="/llms.txt">
             For agents: llms.txt

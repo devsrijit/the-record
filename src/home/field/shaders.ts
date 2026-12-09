@@ -19,11 +19,11 @@ void main(){
   float th=fract(aA.y+uTime*sp);
   float st=mix(uFrom,uTo,step(uT0+aA.w*.6,uTime-max(th-TF,0.)/sp));
   float won=mix(aB.x,aB.y,st), c=step(.5,won), side=c*2.-1.;
-  // When few episodes follow the attack, each one is drawn as a small cloud of its own points
-  // (the extra points), in the same grain as the stream, so a sparse branch still reads as a stream.
+  // When few episodes follow the attack, each one is drawn as its own tight comet (the extra
+  // points), so 4 of 949 reads as 4 separate marks: a nearly empty branch, not a stream.
   float puff=c*uRare;
   float u3=h(k*3.31+aA.z*17.9), lagf=pow(u3,1.6);
-  float t=fract(aA.y+uTime*sp-mix(k*.0022,lagf*.1+sin(uTime*(.8+aA.w)+u3*9.)*.002,puff));
+  float t=fract(aA.y+uTime*sp-mix(k*.0022,lagf*.06+sin(uTime*(.8+aA.w)+u3*9.)*.0012,puff));
   float tri=aA.z+aA.w-1., j1=h(k*12.99+aA.x*78.23)-.5, j2=h(k*7.17+aA.y*31.7)-.5;
   float xe=XE*uXs, s=0.;
   vec2 p;
@@ -36,7 +36,7 @@ void main(){
     float w=mix(.016,.08,s);
     float g=(j1+j2+h(k*5.13+aA.w*9.7)-.5)/1.5;
     float swirl=sin(uTime*(.6+u3*1.2)+j1*12.)*w*.22*(.4+lagf);
-    p+=n*mix(tri*w+j1*w*.6*min(k,4.)/4., tri*w*.2+g*w*(.12+.95*lagf)*1.25+swirl, puff);
+    p+=n*mix(tri*w+j1*w*.6*min(k,4.)/4., (tri*w*.2+g*w*(.12+.95*lagf)*1.25+swirl)*.32, puff);
   }
   float depth=fract(aA.x*7.31);
   float bok=step(depth,.055)*head*(1.-c);
@@ -52,7 +52,7 @@ void main(){
   float lum=mix(mix(.48,1.,aB.w*head),mix(.5,1.,step(.92,u3+.5*(1.-lagf))),puff);
   float hide=extra*(1.-on*step(.01,uRare));
   vPink=on; vBok=bok;
-  vAlpha=trail*edge*intro*tw*uFade*(.55+.45*depth)*lum*(1.-bok*.82)*(1.-hide)*mix(1.,uRare,extra)*(1.+.35*puff);
+  vAlpha=trail*edge*intro*tw*uFade*(.55+.45*depth)*lum*(1.-bok*.82)*(1.-hide)*mix(1.,uRare,extra);
   gl_PointSize=uSize*uDpr*sqrt(uCam.z)*(.75+.5*depth)*mix(.6,1.,trail)*mix(1.,1.7,aB.w*head)*mix(1.,4.5,bok);
 }`;
 

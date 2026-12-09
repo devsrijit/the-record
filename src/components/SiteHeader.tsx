@@ -40,7 +40,7 @@ export function SiteHeader({ nav, controls }: SiteHeaderProps) {
         {controls}
         <Link to="/" hash="entries" className="pill white" onClick={onHomeSectionClick("entries")}>
           <span>
-            Read the <span className="long">eight </span>entries
+            All <span className="long">eight </span>entries
           </span>
         </Link>
       </div>

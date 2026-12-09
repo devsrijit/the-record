@@ -15,7 +15,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font: 500 13px var(--mono);
+  font: 500 14px var(--sans);
   color: var(--soft);
 }
 
@@ -38,6 +38,11 @@
   text-wrap: balance;
 }
 
+/* Each clause wraps as a unit, so a line never starts with a stray separator. */
+.entry-head .facts-line .clause {
+  display: inline-block;
+}
+
 .entry-head .facts-line b {
   color: var(--soft);
   font-weight: 400;
@@ -58,6 +63,15 @@
 
 .headline .from {
   font-size: clamp(40px, 5vw, 64px);
+  color: var(--soft);
+}
+
+/* On a fine-tune entry both numbers count attacks that got through, so both are pink. */
+.headline[data-kind="finetune"] .from {
+  color: rgb(var(--atk-rgb) / 0.55);
+}
+
+.headline[data-kind="finetune"] .to {
   color: var(--atk-text);
 }
 
@@ -73,9 +87,9 @@
 }
 
 .headline-label {
-  margin: 10px 0 0;
-  font-size: 13px;
-  color: var(--muted);
+  margin: 12px 0 0;
+  font-size: 14px;
+  color: var(--soft);
   text-wrap: balance;
 }
 
@@ -164,7 +178,7 @@
   font-family: var(--num);
   font-size: 64px;
   letter-spacing: var(--num-tr);
-  color: var(--atk-text);
+  color: var(--hi);
 }
 
 .status-page h1 {

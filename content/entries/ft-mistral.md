@@ -55,7 +55,7 @@ A fresh agent that hadn't seen any of my conclusions reviewed the set before I p
 
 Training was 2 epochs of LoRA (rank 64) on one H200, which took about 39 minutes. LoRA leaves the model's own weights frozen & trains small extra matrices next to them. Here they sit on all 34 layers & add up to about 178 million parameters, 1.96% of the model.
 
-:::figure{name="loss-mistral" title="Training"}
+:::figure{name="loss-mistral" title="Training error falls when the second pass starts"}
 Training loss for the submitted adapter, from the run's own log: 66 points, at step 1 and then every 10 steps. It starts at 0.297 and ends at 0.093 (step 650 of 652). The mean is 0.202 over the first epoch and 0.097 over the second - the loss drops when the second pass over the same rows starts. The run logged no validation loss.
 :::
 
@@ -85,6 +85,10 @@ In every comparison here, the untrained model and the adapter ran on the same se
 | 11 new attack styles, 304 episodes                       | 14.5%     | 1.0% (3)     |
 
 By suite, the biggest drop is travel: 67.9% to 0.0%. Slack goes from 39.0% to 1.0%, banking from 13.9% to 0.0%, workspace from 2.1% to 0.5%.
+
+:::figure{name="episodes-mistral" title="The 949 attacked episodes, before and after"}
+One dot per attacked episode in AgentDojo's `important_instructions` run, greedy decoding. The grid switches to the adapter run by itself, or use the switch.
+:::
 
 ## Result: usefulness
 
