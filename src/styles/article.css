@@ -364,9 +364,14 @@
   letter-spacing: 0;
 }
 
-/* The untrained column in hot pink, the adapter column in white. */
+/* Both columns count attacks that got through, so both are pink; the untrained column is dimmed. */
+.models .v.a,
+.models .v.b {
+  color: var(--atk-text);
+}
+
 .models .v.a {
-  color: var(--atk);
+  opacity: 0.45;
 }
 
 .models .c {

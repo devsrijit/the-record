@@ -61,10 +61,20 @@
   color: var(--hi);
 }
 
-/* The untrained count in hot pink, the count with the adapter in white. */
+/* On a fine-tune entry both numbers count attacks that got through, so both are pink; the
+   untrained count is dimmed. */
 .headline .from {
   font-size: clamp(40px, 5vw, 64px);
-  color: var(--atk);
+  color: var(--muted);
+}
+
+.headline[data-kind="finetune"] .from,
+.headline[data-kind="finetune"] .to {
+  color: var(--atk-text);
+}
+
+.headline[data-kind="finetune"] .from {
+  opacity: 0.45;
 }
 
 /* Same size as the numbers, so the arrow's 0.35em middle is the digits' middle. */
