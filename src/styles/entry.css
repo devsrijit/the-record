@@ -61,18 +61,10 @@
   color: var(--hi);
 }
 
-/* Fine-tune entries: the untrained count in white, what still gets through in hot pink. */
+/* The untrained count in pale pink, the count with the adapter in white. */
 .headline .from {
   font-size: clamp(40px, 5vw, 64px);
-  color: var(--muted);
-}
-
-.headline[data-kind="finetune"] .from {
-  color: var(--hi);
-}
-
-.headline[data-kind="finetune"] .to {
-  color: var(--atk);
+  color: var(--atk-text);
 }
 
 /* Same size as the numbers, so the arrow's 0.35em middle is the digits' middle. */

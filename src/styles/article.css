@@ -364,13 +364,9 @@
   letter-spacing: 0;
 }
 
-/* Untrained in white, with the adapter in hot pink: the pink is what is left getting through. */
+/* The untrained column in pale pink, the adapter column in white. */
 .models .v.a {
-  color: var(--hi);
-}
-
-.models .v.b {
-  color: var(--atk);
+  color: var(--atk-text);
 }
 
 .models .c {
