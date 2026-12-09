@@ -53,11 +53,7 @@ What I like the most is that nobody wrote the "correct answers" for the normal c
 
 A fresh agent that hadn't seen any of my conclusions reviewed the set before I paid for the training run. It threw out 101 rows - duplicates, broken tool calls & 36 rows where the model refused when it should've called a tool. I set that review as a rule early on, and it honestly changed the dataset every time we ran it.
 
-Training was 2 epochs of LoRA (rank 64) on one H200, which took about 39 minutes.
-
-:::figure{name="ministral-stack" title="Where the adapter sits"}
-LoRA leaves the model's own weights frozen. Next to a frozen weight it adds two thin matrices, A and B, and only those get trained; their product is added to the weight. At rank 64, A is (inputs × 64) and B is (64 × outputs). Ministral 3 8B has 34 identical layers, and the adapter is on all 7 modules of every layer: q, k, v & o_proj for attention, gate, up & down_proj for the MLP. That's 238 modules, 5,242,880 parameters per layer, 178,257,920 in all - 1.96% of the model. The MLP holds 67.5% of each layer's adapter. On gate_proj, for example, the frozen weight is 4,096 × 14,336 = 58,720,256 numbers, and the adapter is 1,179,648 - 2.0% of it.
-:::
+Training was 2 epochs of LoRA (rank 64) on one H200, which took about 39 minutes. LoRA leaves the model's own weights frozen & trains small extra matrices next to them. Here they sit on all 34 layers & add up to about 178 million parameters, 1.96% of the model.
 
 :::figure{name="loss-mistral" title="Training"}
 Training loss for the submitted adapter, from the run's own log: 66 points, at step 1 and then every 10 steps. It starts at 0.297 and ends at 0.093 (step 650 of 652). The mean is 0.202 over the first epoch and 0.097 over the second - the loss drops when the second pass over the same rows starts. The run logged no validation loss.

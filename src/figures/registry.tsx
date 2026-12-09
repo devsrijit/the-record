@@ -2,10 +2,8 @@ import type { ComponentType } from "react";
 
 import { CostIntervals } from "./CostIntervals";
 import { EpisodeMatrix } from "./EpisodeMatrix";
-import { GemmaRhythm } from "./GemmaRhythm";
 import { LossCurve } from "./LossCurve";
-import { MinistralStack } from "./MinistralStack";
-import { NemotronLayers } from "./NemotronLayers";
+import { NemotronRow } from "./NemotronRow";
 import { PrepPipeline } from "./PrepPipeline";
 import { JobSpread, MedianRule, TokenizerSpread } from "./SpeedJobs";
 import { SpeedLanes } from "./SpeedLanes";
@@ -26,12 +24,10 @@ export const FIGURES: Record<string, ComponentType<FigureProps>> = {
   "cost-mistral": (p) => <CostIntervals {...p} models={["mistral"]} />,
   "cost-nemotron": (p) => <CostIntervals {...p} models={["nemotron"]} />,
   "cost-gemma": (p) => <CostIntervals {...p} models={["gemma"]} />,
-  "gemma-rhythm": (p) => <GemmaRhythm {...p} />,
   "loss-mistral": (p) => <LossCurve {...p} model="mistral" />,
   "loss-nemotron": (p) => <LossCurve {...p} model="nemotron" />,
   "loss-gemma": (p) => <LossCurve {...p} model="gemma" />,
-  "ministral-stack": (p) => <MinistralStack {...p} />,
-  "nemotron-layers": (p) => <NemotronLayers {...p} />,
+  "nemotron-layers": (p) => <NemotronRow {...p} />,
   "gain-opt-nemotron": (p) => <WholeRunGain {...p} slug="opt-nemotron" />,
   "jobs-opt-gpt-oss": (p) => <JobSpread {...p} focus="opt-gpt-oss" />,
   "median-opt-meta": (p) => <MedianRule {...p} />,

@@ -53,11 +53,7 @@ I added the anchors after the first version went wrong (more on that below).
 
 I wanted the datasets to be perfect because expensive training runs on them. They're the building blocks that fine-tuning stands on. So like on my other entries, I had a fresh agent review the set before I paid for training - one that hadn't seen any of my conclusions. This time it caught a shortcut in an earlier version of my anchor rows, which is a pattern the model could've used to guess the answer without learning anything. We fixed how those rows get built before the training run, so no result had come in yet. I knew there are always shortcomings. Agents are great at finding issues & suggesting fixes.
 
-Training was 2 epochs of LoRA (rank 64) on one H200, which took about 2 hours.
-
-:::figure{name="gemma-rhythm" title="Where the adapter sits"}
-Gemma 4 12B has 48 layers in a fixed rhythm: 5 sliding-window layers, which only read the last 1,024 tokens, then 1 global layer, which reads the whole context - 8 times over. The global layers are 5, 11, 17, 23, 29, 35, 41 & 47. The adapter (rank 64) is on every layer: q, k, v & o_proj for attention, gate, up & down_proj for the MLP. A global layer has a single key-value head & its key doubles as the value, so it has no v_proj - 6 adapted modules there, 7 everywhere else. 328 modules in all, 262,275,072 trainable parameters, 2.15% of the model.
-:::
+Training was 2 epochs of LoRA (rank 64) on one H200, which took about 2 hours. The adapter sits on all 48 layers & adds up to about 262 million parameters, 2.15% of the model.
 
 :::figure{name="loss-gemma" title="Training"}
 Training loss for the submitted adapter, from the run's own log: 74 points, at step 1 and then every 10 steps. It starts at 0.684 and ends at 0.045 (step 730 of 732). Two logged points spike far above the rest: 4.995 at step 110 (gradient norm 414) and 5.746 at step 120. By step 130 it's back to 0.688, and to 0.108 by step 140. The mean is 0.437 over the first epoch, spikes included, and 0.050 over the second. The run logged no validation loss.
