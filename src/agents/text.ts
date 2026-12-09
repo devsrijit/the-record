@@ -118,7 +118,7 @@ Halo turns raw text into packed rows of tokens before training. The change makes
 
 ${speed}
 
-The Qwen3-4B row is the median of 3 jobs (9.34, 9.60 and 8.82). Data prep is about 0.7% of a full training run, so the whole run gets about 1.007 times faster. A separate change to the training step makes a full fine-tune 1.037 times faster over the kit's 9 sizes that fit on one H200, and 1.17 times at 1,024 tokens and batch 1, with the same loss and memory.
+The Qwen3-4B row is the median of 3 jobs (9.34, 9.60 and 8.82). Data prep is about 0.7% of a full training run, so the 9.34 times change makes the whole run about 1.006 times faster; infinitely fast data prep would give about 1.007. A separate change to the training step makes a full fine-tune 1.037 times faster over the kit's 9 sizes that fit on one H200, and 1.17 times at 1,024 tokens and batch 1, with the same loss and memory.
 
 ## Method
 
@@ -135,6 +135,17 @@ Built by one person leading a team of coding agents.
 ${entries.map(entryLine).join("\n")}
 `;
 }
+
+/**
+ * Links inside a writeup point at site pages (`/opt-hf`). For an agent that read this Markdown
+ * with no page around it, each becomes the absolute address of that page's Markdown.
+ */
+const absoluteLinks = (markdown: string): string =>
+  markdown.replace(
+    /\]\((\/[a-z0-9-]*)(#[^)\s]*)?\)/g,
+    (_, path: string, hash = "") =>
+      `](${absolute(path === "/" ? "/index.md" : `${path}.md`)}${hash})`,
+  );
 
 /** One writeup as Markdown, with its facts first. */
 export function entryMarkdown(doc: EntryDoc): string {
@@ -154,7 +165,7 @@ export function entryMarkdown(doc: EntryDoc): string {
 - Page: ${pageUrl(meta.slug)}
 - Updated: ${meta.updated}
 
-${doc.markdown}
+${absoluteLinks(doc.markdown)}
 `;
 }
 

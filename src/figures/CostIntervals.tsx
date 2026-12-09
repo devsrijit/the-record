@@ -59,12 +59,18 @@ export function CostIntervals({
           {title} <span>· points, 95% interval</span>
         </div>
         {models.length > 1 && (
-          <Segmented label="Model" options={options} value={model} onChange={setModel} />
+          <Segmented
+            label="Model for the cost chart"
+            options={options}
+            value={model}
+            onChange={setModel}
+          />
         )}
       </div>
       <div className="fp" ref={box}>
         {width > 0 && <Chart width={width} rows={COST_INTERVALS[model]} shown={shown} />}
       </div>
+      <CostTable model={model} />
       <div className="figfoot">
         <div className="legend">
           <span>
@@ -81,6 +87,47 @@ export function CostIntervals({
           </span>
         </div>
       </div>
+    </div>
+  );
+}
+
+const VERDICT_TEXT = { loss: "loss shown", gain: "gain shown", noise: "inside the noise" } as const;
+
+/**
+ * The same values as text, rendered on the server too, for screen readers and for agents that
+ * read the HTML. The drawn chart is hidden from assistive tech because this table carries it.
+ */
+function CostTable({ model }: { model: ModelKey }) {
+  const name = FINETUNES.find((m) => m.key === model)?.name ?? model;
+  return (
+    // The wrapper is the hidden box: a table ignores the 1px width and would widen the page.
+    <div className="sr-only">
+      <table>
+        <caption>
+          {name}: change against the untrained model, in points, with the 95% interval
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Check</th>
+            <th scope="col">Change</th>
+            <th scope="col">95% interval</th>
+            <th scope="col">Reading</th>
+          </tr>
+        </thead>
+        <tbody>
+          {COST_CHECKS.map((check, i) => {
+            const row = COST_INTERVALS[model][i] ?? null;
+            return (
+              <tr key={check}>
+                <th scope="row">{check}</th>
+                <td>{row ? row.diff : "not measured"}</td>
+                <td>{row ? `${row.low} to ${row.high}` : ""}</td>
+                <td>{row ? VERDICT_TEXT[verdictOf(row)] : ""}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
     </div>
   );
 }
@@ -105,11 +152,7 @@ function Chart({
   const X = (v: number) => left + ((v - DOMAIN[0]) / (DOMAIN[1] - DOMAIN[0])) * (right - left);
 
   return (
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      role="img"
-      aria-label="Change against the untrained model for each check, with 95% intervals"
-    >
+    <svg viewBox={`0 0 ${W} ${H}`} aria-hidden="true">
       {TICKS.map((t) => (
         <g key={t}>
           <line

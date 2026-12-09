@@ -5,6 +5,11 @@ html:has(.home) {
   scroll-snap-type: y mandatory;
 }
 
+/* Set from HomePage while the reader is inside the article: no snapping there. */
+html:has(.home)[data-snap="free"] {
+  scroll-snap-type: none;
+}
+
 .field-canvas {
   position: fixed;
   inset: 0;
@@ -152,10 +157,10 @@ html:has(.home) {
 }
 
 .step {
-  height: 100svh;
+  min-height: 100svh;
   display: flex;
   align-items: center;
-  padding: 0 var(--gut);
+  padding: 72px var(--gut) 24px;
   pointer-events: none;
   scroll-snap-align: start;
   scroll-snap-stop: always;
@@ -307,6 +312,10 @@ html:has(.home) {
   z-index: 3;
 }
 
+.rest-foot {
+  background: #000;
+}
+
 .fadein {
   height: 40vh;
   background: linear-gradient(transparent, #000);
@@ -331,7 +340,7 @@ html:has(.home) {
 @media (max-width: 820px) {
   .step {
     align-items: flex-end;
-    padding: 0 12px 14px;
+    padding: 72px 12px 14px;
   }
 
   .card {
@@ -377,5 +386,13 @@ html:has(.home) {
 
   .byline {
     font-size: 13px;
+  }
+}
+
+/* On short windows (a laptop at 200% zoom, a phone held sideways) a story card can be taller
+   than the screen. Snapping would then hide its top under the header, so it is turned off. */
+@media (max-height: 520px) {
+  html:has(.home) {
+    scroll-snap-type: none;
   }
 }

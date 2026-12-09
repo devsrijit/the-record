@@ -123,3 +123,32 @@ svg {
 .num-arrow path {
   vector-effect: non-scaling-stroke;
 }
+
+/* Windows high contrast and other forced-colour modes drop backgrounds and custom fills. These
+   rules keep the pressed toggle, the legend dots, the episode grid and the layer row readable. */
+@media (forced-colors: active) {
+  .seg button[aria-pressed="true"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .dot,
+  .nr-l,
+  .nr-key i {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+  }
+
+  .mx circle[data-on="false"] {
+    fill: GrayText;
+  }
+
+  .mx circle[data-on="true"] {
+    fill: Highlight;
+  }
+}
+
+/* Headings get focus after a client-side page change; they need no visible ring. */
+h1[tabindex="-1"]:focus {
+  outline: none;
+}

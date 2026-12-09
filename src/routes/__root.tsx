@@ -5,9 +5,10 @@ import {
   Scripts,
   createRootRoute,
   useRouter,
+  useRouterState,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { reportLovableError } from "@/lib/lovable-error-reporting";
 import { SITE } from "@/site";
@@ -18,12 +19,14 @@ export const Route = createRootRoute({
     // Each page sets its own title, description and preview tags. These are the shared ones.
     meta: [
       { charSet: "utf-8" },
+      // A fallback for pages without their own title (the 404 page). Page titles replace it.
+      { title: `Page not found · ${SITE.name}` },
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { name: "theme-color", content: "#000000" },
       { name: "color-scheme", content: "dark" },
       { name: "author", content: SITE.author.name },
       { property: "og:site_name", content: SITE.name },
-      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:card", content: "summary" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
@@ -37,10 +40,41 @@ export const Route = createRootRoute({
     ],
   }),
   shellComponent: RootShell,
-  component: Outlet,
+  component: RootComponent,
   notFoundComponent: NotFound,
   errorComponent: ErrorPage,
 });
+
+/**
+ * After a client-side page change, move keyboard focus to the new page's heading and announce
+ * it, as a full page load would. The first render is a real page load, so it is left alone.
+ */
+function RootComponent() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const first = useRef(true);
+  const [announcement, setAnnouncement] = useState("");
+
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    const heading = document.querySelector<HTMLElement>("main h1");
+    if (!heading) return;
+    heading.setAttribute("tabindex", "-1");
+    heading.focus({ preventScroll: true });
+    setAnnouncement(heading.textContent ?? "");
+  }, [pathname]);
+
+  return (
+    <>
+      <Outlet />
+      <p className="sr-only" aria-live="polite">
+        {announcement}
+      </p>
+    </>
+  );
+}
 
 function RootShell({ children }: { children: ReactNode }) {
   return (

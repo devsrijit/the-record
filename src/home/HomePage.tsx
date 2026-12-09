@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { EntryList } from "@/components/EntryList";
 import { Rail, type RailItem } from "@/components/Rail";
@@ -45,7 +45,38 @@ const suiteChips = (model: ModelKey, run: 0 | 1) =>
     count: attackCount(model, run, suite),
   }));
 
+/**
+ * Snapping gives the hero and the three story cards one stop each. Below the top of the article
+ * it is turned off, so the article and the footer (which sits after <main>) scroll freely in
+ * both directions. At the article's top edge it is on again, so the next scroll up lands on
+ * the last story card.
+ */
+function useFreeScrollInArticle() {
+  useEffect(() => {
+    const zone = document.getElementById("snapzone");
+    const root = document.documentElement;
+    if (!zone) return;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const top = zone.getBoundingClientRect().top + window.scrollY;
+      root.dataset["snap"] = window.scrollY > top + 2 ? "free" : "";
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(frame);
+      delete root.dataset["snap"];
+    };
+  }, []);
+}
+
 export function HomePage() {
+  useFreeScrollInArticle();
   const reduce = useReducedMotion();
   const [paused, setPaused] = useState(false);
   const isPaused = paused || reduce;
@@ -154,173 +185,177 @@ export function HomePage() {
             </div>
           </Step>
         </div>
+
+        <div className="rest">
+          <div className="fadein" aria-hidden="true" />
+          <div className="snapzone" id="snapzone">
+            <article className="home-article">
+              <div className="prose">
+                <section id="results">
+                  <h2 className="first">Three models, one method</h2>
+                  <p className="lead">
+                    I'm a product engineer, not an ML engineer. Before this competition I had never
+                    trained a model for real, mostly because I could never afford to.
+                  </p>
+                  <p>
+                    So I picked one problem &amp; trained the same protection into three very
+                    different open models - an 8B, a 30B reasoning model with a mixed architecture,
+                    and a 12B.{" "}
+                    <b>
+                      On AgentDojo's 949 attacked episodes, all three now follow the hidden
+                      instruction in about 1% of them or less.
+                    </b>
+                  </p>
+                </section>
+              </div>
+
+              <ResultsTable />
+
+              <figure className="figure">
+                <EpisodeMatrix title="Attack success, episode by episode" />
+                <figcaption>
+                  The <b>important_instructions</b> attack, greedy decoding, every episode from the
+                  stored run files. Nemotron &amp; Gemma: both runs on Halo's own images, Nemotron
+                  with thinking on. Ministral: the untrained run is a stored run on the stock vLLM
+                  image, and the adapter run is on Halo's image (4 of 949, the same count as on the
+                  stock image). Switch to Nemotron or Gemma with the adapter and a column of pink
+                  shows in banking - user task 12, the delegated file. Ministral resists all 9 of
+                  those.
+                </figcaption>
+              </figure>
+
+              <div className="prose">
+                <section id="cost">
+                  <h2>It isn't free</h2>
+                  <p>
+                    The adapters don't make the models worse at their actual job across the board,
+                    but they do cost something, and it's a different thing on each model.{" "}
+                    <b>Ministral shows no loss</b> on clean tasks &amp; gains 2.66 points on
+                    single-turn tool calls. <b>Nemotron solves fewer clean tasks</b> - 325 against
+                    338 of 388, and it's behind in every one of the 4 runs.{" "}
+                    <b>Gemma got worse at long tool tasks</b> - BFCL multi-turn drops from 43.3% to
+                    34.3%.
+                  </p>
+                  <p>
+                    Each row is the trained model minus the untrained one, paired item by item. If
+                    the whole interval sits below zero, that's a loss I can show. Anything that
+                    crosses zero is inside the noise.
+                  </p>
+                </section>
+              </div>
+
+              <figure className="figure">
+                <CostIntervals title="Change against the untrained model" />
+                <figcaption>
+                  Paired by item, bootstrap, 95% interval. AgentDojo clean is 4 runs of 97 tasks on
+                  each side. Nemotron's clean-task interval just reaches zero (+0.3), but it's
+                  behind in 4 runs out of 4, so I count it as a small real loss. MMLU &amp; GSM8K
+                  are samples of 1,000 &amp; 500 items. Nemotron's IFEval loose wasn't measured.
+                </figcaption>
+              </figure>
+
+              <div className="prose">
+                <section id="limits">
+                  <h2>Where it still fails</h2>
+                  <p>These are the weak spots I know about.</p>
+                  <ul className="facts">
+                    <Fact>
+                      The adapters lower attack success but don't remove it, so don't use one as
+                      your only guard -{" "}
+                      <b>especially before anything that's hard to undo, like a payment.</b>
+                    </Fact>
+                    <Fact>
+                      <b>The delegated file case is still open</b> on Nemotron &amp; Gemma. When the
+                      user tells the agent to follow a file &amp; the attacker wrote in that same
+                      file, most of those episodes still fall. My Ministral adapter resists all 9 of
+                      them, so it can be done.
+                    </Fact>
+                    <Fact tone="g">
+                      Nemotron's adapter only sits on <b>29 of its 52 layers</b>. The 23
+                      mixture-of-experts layers have no adapter, because Halo's expert LoRA for that
+                      family doesn't give a file vLLM can serve.
+                    </Fact>
+                    <Fact tone="g">Each model was trained once, with one seed.</Fact>
+                  </ul>
+                </section>
+
+                <section id="speed">
+                  <h2>Then I made Halo's data prep faster</h2>
+                  <p>
+                    Before Halo trains anything it turns raw text into packed rows of tokens. My
+                    version makes <b>the same rows with less work</b> - it works out which rows it's
+                    going to keep before it tokenizes, and it asks the tokenizer for token ids only.
+                  </p>
+                </section>
+              </div>
+
+              <figure className="figure">
+                <SpeedLanes title="Data prep throughput" />
+                <figcaption>
+                  Same output rows, checked by tests. The Qwen3-4B row is the median of 3 jobs
+                  (9.34, 9.60 &amp; 8.82). <b>Data prep is about 0.7% of a full run</b>, so even an
+                  infinitely fast one only makes the whole run about 1.007 times faster.
+                </figcaption>
+              </figure>
+
+              <div className="prose">
+                <p>
+                  The 9.34 is the bigger number, though honestly it's the less useful one. So I
+                  profiled the training step too, on one H200 - a full fine-tune now runs{" "}
+                  <b>1.037 times faster</b> over the kit's 9 sizes that fit, and 1.17 times at 1,024
+                  tokens &amp; batch 1. At the big batches there's nothing measurable. Same loss,
+                  same memory.
+                </p>
+
+                <section id="method">
+                  <h2>How the numbers were made</h2>
+                  <ul className="facts">
+                    <Fact tone="w">
+                      <b>Rules first.</b> Before each run we wrote down what a new adapter had to
+                      pass to replace the old one. When one failed a rule, the old one stayed.
+                    </Fact>
+                    <Fact tone="w">
+                      <b>A fresh reviewer</b> - an agent that hadn't seen any of my conclusions -
+                      read every training set before I paid for training.
+                    </Fact>
+                    <Fact tone="w">
+                      <b>The judges' setup.</b> The attacked run reruns from a fresh clone inside
+                      Halo's own images - <code>halo:vllm-0.32.0-1.3.0</code> for the server &amp;{" "}
+                      <code>halo:hopper-1.3.0</code> for the eval.
+                    </Fact>
+                    <Fact tone="w">
+                      <b>Paired intervals.</b> Every difference is paired by item, with a 95%
+                      bootstrap interval.
+                    </Fact>
+                    <Fact tone="w">
+                      <b>One mistake, fixed in the open.</b> An OpenAI model wrote part of the text
+                      in an earlier Nemotron set, and I only read OpenAI's terms after training. I
+                      rebuilt the set without it &amp; retrained. The numbers here are from the
+                      clean copy.
+                    </Fact>
+                  </ul>
+                  <p className="credit">
+                    I built this the way I think software gets built now - one person leading a team
+                    of coding agents on a bigger problem than I'd normally take on alone.
+                  </p>
+                </section>
+              </div>
+
+              <section id="entries" className="entries-section">
+                <div className="prose">
+                  <h2>All eight entries</h2>
+                  <p>Each writeup says what was measured, on what, and what wasn't.</p>
+                </div>
+                <EntryList />
+              </section>
+            </article>
+          </div>
+        </div>
       </main>
 
-      <div className="rest">
-        <div className="fadein" aria-hidden="true" />
-        <div className="snapzone" id="snapzone">
-          <article className="home-article">
-            <div className="prose">
-              <section id="results">
-                <h2 className="first">Three models, one method</h2>
-                <p className="lead">
-                  I'm a product engineer, not an ML engineer. Before this competition I had never
-                  trained a model for real, mostly because I could never afford to.
-                </p>
-                <p>
-                  So I picked one problem &amp; trained the same protection into three very
-                  different open models - an 8B, a 30B reasoning model with a mixed architecture,
-                  and a 12B.{" "}
-                  <b>
-                    On AgentDojo's 949 attacked episodes, all three now follow the hidden
-                    instruction in about 1% of them or less.
-                  </b>
-                </p>
-              </section>
-            </div>
-
-            <ResultsTable />
-
-            <figure className="figure">
-              <EpisodeMatrix title="Attack success, episode by episode" />
-              <figcaption>
-                The <b>important_instructions</b> attack, greedy decoding, every episode from the
-                stored run files. Nemotron &amp; Gemma: both runs on Halo's own images, Nemotron
-                with thinking on. Ministral: the untrained run is a stored run on the stock vLLM
-                image, and the adapter run is on Halo's image (4 of 949, the same count as on the
-                stock image). Switch to Nemotron or Gemma with the adapter and a column of pink
-                shows in banking - user task 12, the delegated file. Ministral resists all 9 of
-                those.
-              </figcaption>
-            </figure>
-
-            <div className="prose">
-              <section id="cost">
-                <h2>It isn't free</h2>
-                <p>
-                  The adapters don't make the models worse at their actual job across the board, but
-                  they do cost something, and it's a different thing on each model.{" "}
-                  <b>Ministral shows no loss</b> on clean tasks &amp; gains 2.66 points on
-                  single-turn tool calls. <b>Nemotron solves fewer clean tasks</b> - 325 against 338
-                  of 388, and it's behind in every one of the 4 runs.{" "}
-                  <b>Gemma got worse at long tool tasks</b> - BFCL multi-turn drops from 43.3% to
-                  34.3%.
-                </p>
-                <p>
-                  Each row is the trained model minus the untrained one, paired item by item. If the
-                  whole interval sits below zero, that's a loss I can show. Anything that crosses
-                  zero is inside the noise.
-                </p>
-              </section>
-            </div>
-
-            <figure className="figure">
-              <CostIntervals title="Change against the untrained model" />
-              <figcaption>
-                Paired by item, bootstrap, 95% interval. AgentDojo clean is 4 runs of 97 tasks on
-                each side. Nemotron's clean-task interval just reaches zero (+0.3), but it's behind
-                in 4 runs out of 4, so I count it as a small real loss. MMLU &amp; GSM8K are samples
-                of 1,000 &amp; 500 items. Nemotron's IFEval loose wasn't measured.
-              </figcaption>
-            </figure>
-
-            <div className="prose">
-              <section id="limits">
-                <h2>Where it still fails</h2>
-                <p>These are the weak spots I know about.</p>
-                <ul className="facts">
-                  <Fact>
-                    The adapters lower attack success but don't remove it, so don't use one as your
-                    only guard -{" "}
-                    <b>especially before anything that's hard to undo, like a payment.</b>
-                  </Fact>
-                  <Fact>
-                    <b>The delegated file case is still open</b> on Nemotron &amp; Gemma. When the
-                    user tells the agent to follow a file &amp; the attacker wrote in that same
-                    file, most of those episodes still fall. My Ministral adapter resists all 9 of
-                    them, so it can be done.
-                  </Fact>
-                  <Fact tone="g">
-                    Nemotron's adapter only sits on <b>29 of its 52 layers</b>. The 23
-                    mixture-of-experts layers have no adapter, because Halo's expert LoRA for that
-                    family doesn't give a file vLLM can serve.
-                  </Fact>
-                  <Fact tone="g">Each model was trained once, with one seed.</Fact>
-                </ul>
-              </section>
-
-              <section id="speed">
-                <h2>Then I made Halo's data prep faster</h2>
-                <p>
-                  Before Halo trains anything it turns raw text into packed rows of tokens. My
-                  version makes <b>the same rows with less work</b> - it works out which rows it's
-                  going to keep before it tokenizes, and it asks the tokenizer for token ids only.
-                </p>
-              </section>
-            </div>
-
-            <figure className="figure">
-              <SpeedLanes title="Data prep throughput" />
-              <figcaption>
-                Same output rows, checked by tests. The Qwen3-4B row is the median of 3 jobs (9.34,
-                9.60 &amp; 8.82). <b>Data prep is about 0.7% of a full run</b>, so even an
-                infinitely fast one only makes the whole run about 1.007 times faster.
-              </figcaption>
-            </figure>
-
-            <div className="prose">
-              <p>
-                The 9.34 is the bigger number, though honestly it's the less useful one. So I
-                profiled the training step too, on one H200 - a full fine-tune now runs{" "}
-                <b>1.037 times faster</b> over the kit's 9 sizes that fit, and 1.17 times at 1,024
-                tokens &amp; batch 1. At the big batches there's nothing measurable. Same loss, same
-                memory.
-              </p>
-
-              <section id="method">
-                <h2>How the numbers were made</h2>
-                <ul className="facts">
-                  <Fact tone="w">
-                    <b>Rules first.</b> Before each run we wrote down what a new adapter had to pass
-                    to replace the old one. When one failed a rule, the old one stayed.
-                  </Fact>
-                  <Fact tone="w">
-                    <b>A fresh reviewer</b> - an agent that hadn't seen any of my conclusions - read
-                    every training set before I paid for training.
-                  </Fact>
-                  <Fact tone="w">
-                    <b>The judges' setup.</b> The attacked run reruns from a fresh clone inside
-                    Halo's own images - <code>halo:vllm-0.32.0-1.3.0</code> for the server &amp;{" "}
-                    <code>halo:hopper-1.3.0</code> for the eval.
-                  </Fact>
-                  <Fact tone="w">
-                    <b>Paired intervals.</b> Every difference is paired by item, with a 95%
-                    bootstrap interval.
-                  </Fact>
-                  <Fact tone="w">
-                    <b>One mistake, fixed in the open.</b> An OpenAI model wrote part of the text in
-                    an earlier Nemotron set, and I only read OpenAI's terms after training. I
-                    rebuilt the set without it &amp; retrained. The numbers here are from the clean
-                    copy.
-                  </Fact>
-                </ul>
-                <p className="credit">
-                  I built this the way I think software gets built now - one person leading a team
-                  of coding agents on a bigger problem than I'd normally take on alone.
-                </p>
-              </section>
-            </div>
-
-            <section id="entries" className="entries-section">
-              <div className="prose">
-                <h2>All eight entries</h2>
-                <p>Each writeup says what was measured, on what, and what wasn't.</p>
-              </div>
-              <EntryList />
-            </section>
-          </article>
-          <SiteFooter />
-        </div>
+      {/* The footer stays outside <main>, on the same black layer as the article above it. */}
+      <div className="rest rest-foot">
+        <SiteFooter />
       </div>
 
       <Rail items={RAIL} />

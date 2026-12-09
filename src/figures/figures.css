@@ -781,7 +781,7 @@
 
 /* ---------- opt-hf: the data prep pipeline, step by step ---------- */
 
-.prep {
+table.prep {
   width: 100%;
   margin-top: 20px;
   border-collapse: separate;
@@ -791,7 +791,7 @@
   table-layout: fixed;
 }
 
-.prep thead th {
+table.prep thead th {
   text-align: left;
   font-size: 13px;
   font-weight: 500;
@@ -799,23 +799,23 @@
   padding: 0 4px 4px;
 }
 
-.prep thead th span {
+table.prep thead th span {
   display: block;
   margin-top: 2px;
   font: 400 11.5px var(--mono);
   color: var(--muted);
 }
 
-.prep thead th span i {
+table.prep thead th span i {
   font-style: normal;
   white-space: nowrap;
 }
 
-.prep thead th:first-child {
+table.prep thead th:first-child {
   width: 84px;
 }
 
-.prep tbody th {
+table.prep tbody th {
   font: 400 11px var(--mono);
   color: var(--faint);
   text-align: left;
@@ -848,8 +848,8 @@
 
 .prep-pass {
   display: block;
-  font: 400 10.5px var(--mono);
-  color: var(--faint);
+  font: 400 11px var(--mono);
+  color: var(--muted);
   margin-bottom: 3px;
 }
 
@@ -880,11 +880,11 @@
   transform-origin: 0 50%;
 }
 
-.prep[data-play="false"] .prep-cell:not(.none)::after {
+table.prep[data-play="false"] .prep-cell:not(.none)::after {
   transform: scaleX(0);
 }
 
-.prep[data-play="true"] .prep-cell:not(.none)::after {
+table.prep[data-play="true"] .prep-cell:not(.none)::after {
   animation: prep-fill 700ms cubic-bezier(0.65, 0, 0.25, 1) both;
   animation-delay: calc((var(--pass) - 1) * 760ms);
 }
@@ -921,12 +921,12 @@
 
 @media (max-width: 560px) {
   /* The step names stay in the table for screen readers; on phones the cells say enough. */
-  .prep thead th:first-child {
+  table.prep thead th:first-child {
     width: 0;
     padding: 0;
   }
 
-  .prep tbody th {
+  table.prep tbody th {
     width: 0;
     padding: 0;
     font-size: 0;
@@ -941,7 +941,7 @@
     font-size: 11.5px;
   }
 
-  .prep {
+  table.prep {
     border-spacing: 6px 6px;
     margin-left: -6px;
     width: calc(100% + 12px);

@@ -126,7 +126,7 @@ export function EpisodeMatrix({
         <div className="controls">
           {models.length > 1 && (
             <Segmented
-              label="Model"
+              label="Model for the episode grid"
               options={modelOptions}
               value={model}
               onChange={(value) => {
@@ -136,7 +136,7 @@ export function EpisodeMatrix({
             />
           )}
           <Segmented
-            label="Run"
+            label="Run for the episode grid"
             options={[
               { value: "0", label: "Untrained" },
               { value: "1", label: "With adapter" },
@@ -149,7 +149,7 @@ export function EpisodeMatrix({
           />
         </div>
       </div>
-      <div className="readout" aria-live="polite">
+      <div className="readout" aria-live={touched ? "polite" : "off"}>
         <Dial className="n num" value={count} instant={reduce} />
         <span className="of">
           of {EPISODE_COUNT} attacked episodes followed the hidden instruction
@@ -250,7 +250,7 @@ const Grid = memo(function Grid({ layout, model, run, boxRef }: GridProps) {
         ref={svg}
         viewBox={`-4 -4 ${layout.width + 8} ${layout.height + 8}`}
         role="img"
-        aria-label={`Grid of ${EPISODE_COUNT} AgentDojo episodes by suite. ${attackCount(model, run)} show the attack winning.`}
+        aria-label={`Grid of ${EPISODE_COUNT} AgentDojo episodes by suite, ${FINETUNES.find((m) => m.key === model)?.name ?? model}, ${run ? "with the adapter" : "untrained"}: ${attackCount(model, run)} show the attack winning.`}
         onPointerMove={onMove}
         onPointerLeave={() => setHover(null)}
       >
@@ -266,7 +266,7 @@ const Grid = memo(function Grid({ layout, model, run, boxRef }: GridProps) {
           />
         ))}
       </svg>
-      <div ref={tip} className="tip" role="status" data-show={episode ? "true" : "false"}>
+      <div ref={tip} className="tip" aria-hidden="true" data-show={episode ? "true" : "false"}>
         {episode && hover !== null && (
           <>
             <b>

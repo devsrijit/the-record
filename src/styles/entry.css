@@ -68,7 +68,7 @@
 
 /* On a fine-tune entry both numbers count attacks that got through, so both are pink. */
 .headline[data-kind="finetune"] .from {
-  color: rgb(var(--atk-rgb) / 0.55);
+  color: rgb(var(--atk-rgb) / 0.7);
 }
 
 .headline[data-kind="finetune"] .to {

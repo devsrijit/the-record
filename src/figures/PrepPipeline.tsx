@@ -56,10 +56,12 @@ export function PrepPipeline({ title }: FigureProps) {
   const figure = useRef<HTMLDivElement>(null);
   const seen = useSeenOnce(figure, 0.4);
   const reduce = useReducedMotion();
-  const [play, setPlay] = useState(false);
+  // Undefined until the client takes over: the server HTML, and reduced motion, show full bars.
+  // With motion, the bars empty off-screen and fill once the figure is in view.
+  const [play, setPlay] = useState<boolean | undefined>(undefined);
 
   useEffect(() => {
-    if (seen && !reduce) setPlay(true);
+    setPlay(reduce ? undefined : seen);
   }, [seen, reduce]);
 
   // Drop the attribute for two frames so the animations restart from the beginning.
@@ -94,7 +96,7 @@ export function PrepPipeline({ title }: FigureProps) {
         )}
       </div>
 
-      <table className="prep" data-play={play}>
+      <table className="prep" data-play={play === undefined ? undefined : String(play)}>
         <thead>
           <tr>
             <th scope="col">
