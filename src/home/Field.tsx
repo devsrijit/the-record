@@ -168,7 +168,8 @@ export function Field({ paused }: FieldProps) {
       for (let i = 0; i < centres.length - 1; i++) {
         const a = centres[i]!;
         const b = centres[i + 1]!;
-        if (c < b) return i + (c - a) / (b - a);
+        // Two anchors at one height (the page is still being laid out): no step between them.
+        if (c < b) return b > a ? i + (c - a) / (b - a) : i + 1;
       }
       return centres.length - 1;
     };
@@ -208,7 +209,9 @@ export function Field({ paused }: FieldProps) {
       intro = Math.min(1, intro + dt / 1.4);
       const target = cameraAt(window.scrollY);
       f += (target - f) * (reduce ? 1 : 1 - Math.pow(0.0015, dt));
-      const i = Math.min(keys.length - 2, Math.floor(f));
+      // A page change straight to a section can land before the anchors are measured.
+      if (!Number.isFinite(f)) f = target;
+      const i = clamp(Math.floor(f), 0, Math.max(0, keys.length - 2));
       const u = smoothstep(0.05, 0.95, f - i);
       const a = keys[i]!;
       const b = keys[i + 1]!;
