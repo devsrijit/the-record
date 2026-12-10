@@ -1,61 +1,48 @@
-import { useId, useMemo, useRef, useState } from "react";
+import { useId, useState } from "react";
 
 import { PREP_SHARE, SPEED_DETAIL, median, wholeRunGain } from "@/data/speed";
-import { useWidth } from "@/lib/hooks";
 
 import type { FigureProps } from "./registry";
 
-const HEIGHT = 210;
-const M = { top: 16, right: 14, bottom: 30, left: 44 };
 const P_MIN = 0.001;
 const P_MAX = 1;
 const STEPS = 400; // slider resolution
 
 const toP = (v: number) => P_MIN * (P_MAX / P_MIN) ** (v / STEPS);
-const toV = (p: number) => (Math.log(p / P_MIN) / Math.log(P_MAX / P_MIN)) * STEPS;
+const toV = (p: number) => Math.round((Math.log(p / P_MIN) / Math.log(P_MAX / P_MIN)) * STEPS);
 
 const pct = (p: number) => `${p < 0.01 ? (p * 100).toFixed(1) : Math.round(p * 100)}%`;
 const times = (g: number) => `${g < 1.1 ? g.toFixed(3) : g.toFixed(2)}×`;
+/** Run time as a share of Halo's: two decimals near 100%, where the differences are small. */
+const runPct = (t: number) => `${(t * 100).toFixed(t > 0.9 ? 2 : 1)}%`;
+
+const PRESETS = [
+  { p: PREP_SHARE, label: `${pct(PREP_SHARE)}, my estimate` },
+  { p: 0.1, label: "10%" },
+  { p: 0.5, label: "50%" },
+] as const;
 
 /**
- * The organizers' whole-run score, gain = 1 / (1 - p + p / s): how much a phase speedup is worth
- * depends on the share of the run the phase takes. The reader moves p; s is this entry's speedup.
+ * The organizers' whole-run score, gain = 1 / (1 - p + p / s), drawn as two runs end to end:
+ * Halo's, with data prep taking p of it, and the changed one, where only that slice is s times
+ * shorter. The reader sets p; s is this entry's speedup.
  */
 export function WholeRunGain({ title, slug }: FigureProps & { slug: string }) {
   const entry = SPEED_DETAIL.find((d) => d.slug === slug) ?? SPEED_DETAIL[0]!;
   const s = Number(median(entry.jobs).toFixed(2));
-  const [v, setV] = useState(() => Math.round(toV(PREP_SHARE)));
+  const [v, setV] = useState(() => toV(PREP_SHARE));
+  // Bars glide only after a preset; a drag follows the hand with no lag.
+  const [glide, setGlide] = useState(false);
   const p = toP(v);
   const gain = wholeRunGain(p, s);
+  const after = 1 - p + p / s;
   const ceiling = 1 / (1 - p);
-
-  const box = useRef<HTMLDivElement>(null);
-  const width = useWidth(box) || 936;
   const id = useId();
 
-  const x = (pp: number) =>
-    M.left + (Math.log(pp / P_MIN) / Math.log(P_MAX / P_MIN)) * (width - M.left - M.right);
-  const y = (g: number) => M.top + (1 - (g - 1) / (s - 1)) * (HEIGHT - M.top - M.bottom);
-
-  const curve = useMemo(() => {
-    const pts: string[] = [];
-    // The x axis is logarithmic and the samples are evenly spaced on it, so x is exact without
-    // a log. y still goes through `**`, which can differ in the last bit between the server's
-    // engine and the browser's; the path is marked as allowed to differ by that rounding.
-    const left = M.left;
-    const span = width - M.left - M.right;
-    for (let i = 0; i <= 120; i++) {
-      const pp = P_MIN * (P_MAX / P_MIN) ** (i / 120);
-      const px = left + (i / 120) * span;
-      pts.push(`${i ? "L" : "M"}${px.toFixed(1)} ${y(wholeRunGain(pp, s)).toFixed(1)}`);
-    }
-    return pts.join("");
-    // x and y depend only on width and s.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [width, s]);
-
-  const xTicks = [0.001, 0.01, 0.1, 1];
-  const yTicks = [1, 2, 4, 6, 8].filter((t) => t <= s);
+  const lanes = [
+    { name: "Halo 1.3.0", prep: p, rest: 1 - p, total: 1 },
+    { name: "With my changes", prep: p / s, rest: 1 - p, total: after, mine: true },
+  ];
 
   return (
     <div className="fig">
@@ -63,51 +50,47 @@ export function WholeRunGain({ title, slug }: FigureProps & { slug: string }) {
         <div className="figtitle">
           {title} <span>· gain = 1 / (1 − p + p / s), s = {s}</span>
         </div>
+        <div className="dr-key" aria-hidden="true">
+          <span>
+            <i className="rb-seg" data-kind="prep" /> data prep
+          </span>
+          <span>
+            <i className="rb-seg" data-kind="rest" /> the rest of the run
+          </span>
+        </div>
       </div>
 
-      <div className="readout">
-        <span className="n" style={{ minWidth: "5.4ch" }}>
+      <div className="pl-readout">
+        <span className="pl-n" style={{ minWidth: "5.4ch" }}>
           {times(gain)}
         </span>
-        <span className="of">faster for the whole run, if data prep is {pct(p)} of it</span>
+        <span className="pl-claim">
+          faster for the whole run, if data prep is <b>{pct(p)}</b> of it
+        </span>
       </div>
 
-      <div className="wg" ref={box}>
-        <svg viewBox={`0 0 ${width} ${HEIGHT}`} aria-hidden="true">
-          {yTicks.map((t) => (
-            <g key={t} className="lc-grid">
-              <line x1={M.left} x2={width - M.right} y1={y(t)} y2={y(t)} />
-              <text x={M.left - 8} y={y(t) + 4} textAnchor="end">
-                {t}×
-              </text>
-            </g>
-          ))}
-          {xTicks.map((t) => (
-            <text
-              key={t}
-              className="lc-x"
-              x={x(t)}
-              y={HEIGHT - 8}
-              textAnchor={t === 1 ? "end" : t === 0.001 ? "start" : "middle"}
-            >
-              {pct(t)}
-            </text>
-          ))}
-          <line
-            className="wg-est"
-            x1={x(PREP_SHARE)}
-            x2={x(PREP_SHARE)}
-            y1={M.top}
-            y2={HEIGHT - M.bottom}
-          />
-          <text className="wg-est-t" x={x(PREP_SHARE) + 6} y={M.top + 10}>
-            my estimate, {pct(PREP_SHARE)}
-          </text>
-          <path className="wg-curve" d={curve} suppressHydrationWarning />
-          <line className="wg-now" x1={x(p)} x2={x(p)} y1={y(gain)} y2={HEIGHT - M.bottom} />
-          <circle className="wg-dot" cx={x(p)} cy={y(gain)} r={4.5} />
-        </svg>
-        <label className="wg-slider" htmlFor={id}>
+      <ol
+        className="dr"
+        data-kind="runs"
+        data-glide={glide || undefined}
+        aria-label="Run time, end to end"
+      >
+        {lanes.map((l) => (
+          <li key={l.name} className="dr-row" data-focus={l.mine || undefined}>
+            <span className="dr-name">{l.name}</span>
+            <span className="dr-plot" aria-hidden="true">
+              <span className="rb-run">
+                <i className="rb-seg" data-kind="prep" style={{ width: `${l.prep * 100}%` }} />
+                <i className="rb-seg" data-kind="rest" style={{ width: `${l.rest * 100}%` }} />
+              </span>
+            </span>
+            <span className="dr-val">{runPct(l.total)}</span>
+          </li>
+        ))}
+      </ol>
+
+      <div className="rb-controls">
+        <label className="rb-slider" htmlFor={id}>
           <span>Share of the run that data prep takes</span>
           <input
             id={id}
@@ -115,16 +98,34 @@ export function WholeRunGain({ title, slug }: FigureProps & { slug: string }) {
             min={0}
             max={STEPS}
             value={v}
-            onChange={(e) => setV(Number(e.target.value))}
+            onChange={(e) => {
+              setGlide(false);
+              setV(Number(e.target.value));
+            }}
             aria-valuetext={`${pct(p)}: the whole run is ${times(gain)} faster`}
           />
         </label>
+        <div className="seg" role="group" aria-label="Try a share">
+          {PRESETS.map((preset) => (
+            <button
+              key={preset.label}
+              type="button"
+              aria-pressed={v === toV(preset.p)}
+              onClick={() => {
+                setGlide(true);
+                setV(toV(preset.p));
+              }}
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
       </div>
 
       <p className="nl-note" aria-live="polite">
         {p > 0.995
           ? `If data prep were the whole run, the whole run would be ${s}× faster.`
-          : `At ${pct(p)}, ${s}× on data prep makes the whole run ${times(gain)} faster. Even infinitely fast data prep would give ${times(ceiling)}.`}
+          : `At ${pct(p)}, ${s}× on data prep makes the whole run ${times(gain)} faster: it takes ${runPct(after)} of Halo's time. Even infinitely fast data prep would give ${times(ceiling)}.`}
       </p>
     </div>
   );

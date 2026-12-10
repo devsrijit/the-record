@@ -68,13 +68,14 @@
   text-decoration-color: var(--hi);
 }
 
-.prose ul,
-.prose ol {
+/* Lists inside a figure are layout, not prose, so they keep their own spacing. */
+.prose ul:not(.figure *),
+.prose ol:not(.figure *) {
   margin: 0 0 20px;
   padding-left: 1.2em;
 }
 
-.prose li {
+.prose li:not(.figure *) {
   margin: 6px 0;
 }
 
