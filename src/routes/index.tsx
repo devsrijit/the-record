@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { JsonLd } from "@/components/JsonLd";
 import { entries } from "@/content/entries";
 import { HomePage } from "@/home/HomePage";
-import { SITE, absolute } from "@/site";
+import { SITE, absolute, previewImage } from "@/site";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -14,6 +14,7 @@ export const Route = createFileRoute("/")({
       { property: "og:title", content: SITE.title },
       { property: "og:description", content: SITE.description },
       { property: "og:url", content: absolute("/") },
+      ...previewImage("home", `${SITE.name}: ${SITE.title}`),
     ],
     links: [
       { rel: "canonical", href: absolute("/") },

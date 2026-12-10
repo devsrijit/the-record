@@ -26,7 +26,7 @@ export const Route = createRootRoute({
       { name: "color-scheme", content: "dark" },
       { name: "author", content: SITE.author.name },
       { property: "og:site_name", content: SITE.name },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

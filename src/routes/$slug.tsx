@@ -3,7 +3,7 @@ import { createFileRoute, notFound } from "@tanstack/react-router";
 import { EntryPage } from "@/entry/EntryPage";
 import { JsonLd } from "@/components/JsonLd";
 import { loadEntry } from "@/content/entries";
-import { SITE, absolute } from "@/site";
+import { SITE, absolute, previewImage } from "@/site";
 
 export const Route = createFileRoute("/$slug")({
   loader: async ({ params }) => {
@@ -23,6 +23,7 @@ export const Route = createFileRoute("/$slug")({
         { property: "og:title", content: meta.title },
         { property: "og:description", content: meta.summary },
         { property: "og:url", content: url },
+        ...previewImage(meta.slug, meta.title),
         { property: "article:published_time", content: meta.published },
         { property: "article:modified_time", content: meta.updated },
       ],

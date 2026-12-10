@@ -19,3 +19,15 @@ export const SITE = {
 } as const;
 
 export const absolute = (path: string): string => new URL(path, SITE.url).toString();
+
+/**
+ * Open Graph and Twitter preview tags for a 1200 x 630 card in public/og/. The cards are
+ * screenshots of the page's own header (the home hero, or an entry's title and headline).
+ */
+export const previewImage = (name: string, alt: string) => [
+  { property: "og:image", content: absolute(`/og/${name}.png`) },
+  { property: "og:image:width", content: "1200" },
+  { property: "og:image:height", content: "630" },
+  { property: "og:image:alt", content: alt },
+  { name: "twitter:image:alt", content: alt },
+];
