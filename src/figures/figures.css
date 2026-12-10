@@ -612,7 +612,7 @@
 }
 
 .vr[data-kind="bars"] .vr-row {
-  min-height: 42px;
+  min-height: 50px;
 }
 
 .vr[data-kind="runs"] .vr-row {
@@ -643,10 +643,11 @@
   white-space: nowrap;
 }
 
+/* Two values stacked, each level with its bar: 14px apart, as the bars are. */
 .vr[data-kind="bars"] .vr-val {
   gap: 0;
-  font-size: 11px;
-  line-height: 10px;
+  font-size: 12px;
+  line-height: 14px;
 }
 
 .vr-row[data-focus] .vr-val {
@@ -734,12 +735,12 @@
 }
 
 .vr-bar[data-kind="prep"] {
-  top: calc(50% - 7px);
+  top: calc(50% - 10px);
   background: rgb(255 255 255 / 0.16);
 }
 
 .vr-bar[data-kind="tok"] {
-  top: calc(50% + 1px);
+  top: calc(50% + 4px);
   background: rgb(255 255 255 / 0.46);
 }
 
@@ -945,7 +946,7 @@
   }
 
   .vr[data-kind="bars"] .vr-val {
-    font-size: 10px;
+    font-size: 11px;
   }
 }
 
