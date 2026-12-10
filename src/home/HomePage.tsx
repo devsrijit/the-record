@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { EntryList } from "@/components/EntryList";
 import { Rail, type RailItem } from "@/components/Rail";
@@ -45,38 +45,7 @@ const suiteChips = (model: ModelKey, run: 0 | 1) =>
     count: attackCount(model, run, suite),
   }));
 
-/**
- * Snapping gives the hero and the three story cards one stop each. Below the top of the article
- * it is turned off, so the article and the footer (which sits after <main>) scroll freely in
- * both directions. At the article's top edge it is on again, so the next scroll up lands on
- * the last story card.
- */
-function useFreeScrollInArticle() {
-  useEffect(() => {
-    const zone = document.getElementById("snapzone");
-    const root = document.documentElement;
-    if (!zone) return;
-    let frame = 0;
-    const update = () => {
-      frame = 0;
-      const top = zone.getBoundingClientRect().top + window.scrollY;
-      root.dataset["snap"] = window.scrollY > top + 2 ? "free" : "";
-    };
-    const onScroll = () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      cancelAnimationFrame(frame);
-      delete root.dataset["snap"];
-    };
-  }, []);
-}
-
 export function HomePage() {
-  useFreeScrollInArticle();
   const reduce = useReducedMotion();
   const [paused, setPaused] = useState(false);
   const isPaused = paused || reduce;

@@ -39,9 +39,15 @@ export function WholeRunGain({ title, slug }: FigureProps & { slug: string }) {
 
   const curve = useMemo(() => {
     const pts: string[] = [];
+    // The x axis is logarithmic and the samples are evenly spaced on it, so x is exact without
+    // a log. y still goes through `**`, which can differ in the last bit between the server's
+    // engine and the browser's; the path is marked as allowed to differ by that rounding.
+    const left = M.left;
+    const span = width - M.left - M.right;
     for (let i = 0; i <= 120; i++) {
       const pp = P_MIN * (P_MAX / P_MIN) ** (i / 120);
-      pts.push(`${i ? "L" : "M"}${x(pp).toFixed(1)} ${y(wholeRunGain(pp, s)).toFixed(1)}`);
+      const px = left + (i / 120) * span;
+      pts.push(`${i ? "L" : "M"}${px.toFixed(1)} ${y(wholeRunGain(pp, s)).toFixed(1)}`);
     }
     return pts.join("");
     // x and y depend only on width and s.
@@ -97,7 +103,7 @@ export function WholeRunGain({ title, slug }: FigureProps & { slug: string }) {
           <text className="wg-est-t" x={x(PREP_SHARE) + 6} y={M.top + 10}>
             my estimate, {pct(PREP_SHARE)}
           </text>
-          <path className="wg-curve" d={curve} />
+          <path className="wg-curve" d={curve} suppressHydrationWarning />
           <line className="wg-now" x1={x(p)} x2={x(p)} y1={y(gain)} y2={HEIGHT - M.bottom} />
           <circle className="wg-dot" cx={x(p)} cy={y(gain)} r={4.5} />
         </svg>

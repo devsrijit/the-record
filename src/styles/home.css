@@ -5,11 +5,6 @@ html:has(.home) {
   scroll-snap-type: y mandatory;
 }
 
-/* Set from HomePage while the reader is inside the article: no snapping there. */
-html:has(.home)[data-snap="free"] {
-  scroll-snap-type: none;
-}
-
 .field-canvas {
   position: fixed;
   inset: 0;
@@ -27,6 +22,9 @@ html:has(.home)[data-snap="free"] {
   pointer-events: none;
   scroll-snap-align: start;
   scroll-snap-stop: always;
+  /* Cancels the header's scroll padding: the hero, each card and the article snap flush with
+     the top of the window, under the see-through header. */
+  scroll-margin-top: -64px;
 }
 
 .hero .head {
@@ -157,13 +155,14 @@ html:has(.home)[data-snap="free"] {
 }
 
 .step {
-  min-height: 100svh;
+  height: 100svh;
   display: flex;
   align-items: center;
-  padding: 72px var(--gut) 24px;
+  padding: 0 var(--gut);
   pointer-events: none;
   scroll-snap-align: start;
   scroll-snap-stop: always;
+  scroll-margin-top: -64px;
 }
 
 .card {
@@ -322,9 +321,17 @@ html:has(.home)[data-snap="free"] {
   pointer-events: none;
 }
 
+/* One tall snap area from the top of the article to the end of the page. Inside it any scroll
+   position is valid, so the article and the footer scroll freely; from below, its top edge is
+   the last stop before the story cards. The footer sits after <main>, so the area reaches over
+   it with a bottom scroll margin instead of wrapping it. */
 .snapzone {
   background: #000;
   scroll-snap-align: start;
+  /* A scroll up from inside the article stops at its top before it reaches the last card. */
+  scroll-snap-stop: always;
+  scroll-margin-top: -64px;
+  scroll-margin-bottom: 200lvh;
 }
 
 .home-article {
@@ -334,7 +341,7 @@ html:has(.home)[data-snap="free"] {
 }
 
 .home-article section {
-  scroll-margin-top: 96px;
+  scroll-margin-top: 32px;
 }
 
 @media (max-width: 820px) {
@@ -342,7 +349,7 @@ html:has(.home)[data-snap="free"] {
   .step {
     align-items: flex-end;
     justify-content: center;
-    padding: 72px 24px 14px;
+    padding: 0 24px 14px;
   }
 
   .card {
@@ -396,5 +403,12 @@ html:has(.home)[data-snap="free"] {
 @media (max-height: 520px) {
   html:has(.home) {
     scroll-snap-type: none;
+  }
+
+  .step {
+    height: auto;
+    min-height: 100svh;
+    padding-top: 72px;
+    padding-bottom: 24px;
   }
 }

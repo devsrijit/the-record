@@ -26,7 +26,7 @@
   letter-spacing: -0.016em;
   color: var(--hi);
   margin: 104px 0 16px;
-  scroll-margin-top: 96px;
+  scroll-margin-top: 32px;
   text-wrap: balance;
 }
 
@@ -37,7 +37,7 @@
   letter-spacing: -0.01em;
   color: var(--hi);
   margin: 40px 0 10px;
-  scroll-margin-top: 96px;
+  scroll-margin-top: 32px;
 }
 
 .prose > :first-child,
@@ -386,6 +386,12 @@
 
 .entries-section {
   padding-top: 72px;
+}
+
+/* Its heading sits 96px into the section, so the jump to #entries offsets that and the heading
+   lands 96px from the top like every other section heading. */
+.home-article .entries-section {
+  scroll-margin-top: -64px;
 }
 
 .entries-section .prose h2 {

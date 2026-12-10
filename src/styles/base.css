@@ -4,7 +4,10 @@
   box-sizing: border-box;
 }
 
+/* The fixed header is 64px tall. Scroll padding keeps it out of the scrollport, so a space bar
+   or Page Down press moves by what is visible below the header and no line passes under it. */
 html {
+  scroll-padding-top: 64px;
   background: #000;
   color-scheme: dark;
   scrollbar-color: #2a2b2e #000;

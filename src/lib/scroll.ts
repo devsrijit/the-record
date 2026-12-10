@@ -48,9 +48,14 @@ const durationFor = (distance: number) =>
 
 let cancelCurrent: (() => void) | null = null;
 
-/** The scroll position that puts `node` at the top, minus its `scroll-margin-top`. */
+/**
+ * The scroll position that puts `node` at the top, less its `scroll-margin-top` and the page's
+ * `scroll-padding-top`: the same place a native jump to `#id` lands.
+ */
 function targetOf(node: Element): number {
-  const margin = parseFloat(getComputedStyle(node).scrollMarginTop) || 0;
+  const margin =
+    (parseFloat(getComputedStyle(node).scrollMarginTop) || 0) +
+    (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0);
   const max = document.documentElement.scrollHeight - window.innerHeight;
   return clamp(node.getBoundingClientRect().top + window.scrollY - margin, 0, max);
 }
