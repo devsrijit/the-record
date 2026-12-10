@@ -47,48 +47,32 @@ const durationFor = (distance: number) =>
   clamp(420 + 150 * Math.log2(1 + distance / 300), 420, 1300);
 
 let cancelCurrent: (() => void) | null = null;
+/** Where the running animation ends, or null when none runs. */
+let currentTarget: number | null = null;
 
-/**
- * The scroll position that puts `node` at the top, less its `scroll-margin-top` and the page's
- * `scroll-padding-top`: the same place a native jump to `#id` lands.
- */
+const maxScroll = () => document.documentElement.scrollHeight - window.innerHeight;
+
+/** The scroll position that puts `node` at the top, minus its `scroll-margin-top`. */
 function targetOf(node: Element): number {
-  const margin =
-    (parseFloat(getComputedStyle(node).scrollMarginTop) || 0) +
-    (parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0);
-  const max = document.documentElement.scrollHeight - window.innerHeight;
-  return clamp(node.getBoundingClientRect().top + window.scrollY - margin, 0, max);
+  const margin = parseFloat(getComputedStyle(node).scrollMarginTop) || 0;
+  return clamp(node.getBoundingClientRect().top + window.scrollY - margin, 0, maxScroll());
 }
 
 /**
- * Scroll to the element with this id. Returns false when there is no such element, so the
- * caller can let the browser handle the link. A wheel, touch or key press stops the animation.
+ * Animate the window's scroll position to `target()` (read every frame, so layout changes
+ * above it are followed). A wheel, touch or key press stops it; `done` runs only if it ends.
  */
-export function scrollToId(id: string): boolean {
-  const node = document.getElementById(id);
-  if (!node) return false;
+function animateScroll(
+  target: () => number,
+  duration: number,
+  curve: (p: number) => number,
+  done?: () => void,
+) {
   cancelCurrent?.();
-
-  const finish = () => {
-    // Move focus for keyboard and screen reader users, without a second jump.
-    if (!node.hasAttribute("tabindex")) node.setAttribute("tabindex", "-1");
-    node.focus({ preventScroll: true });
-    history.replaceState(history.state, "", `#${id}`);
-  };
-
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const start = window.scrollY;
-  const distance = Math.abs(targetOf(node) - start);
-  if (reduce || distance < 2) {
-    window.scrollTo(0, targetOf(node));
-    finish();
-    return true;
-  }
-
   const root = document.documentElement;
+  const start = window.scrollY;
   // Scroll snapping would pull every frame towards a snap point; pause it while the scroll runs.
   root.style.scrollSnapType = "none";
-  const duration = durationFor(distance);
   const t0 = performance.now();
   let frame = 0;
 
@@ -99,17 +83,19 @@ export function scrollToId(id: string): boolean {
       window.removeEventListener(type, stop);
     }
     cancelCurrent = null;
+    currentTarget = null;
   };
 
   const tick = (now: number) => {
     const p = Math.min(1, (now - t0) / duration);
-    // Read the target every frame: fonts or figures above it can still change the layout.
-    window.scrollTo(0, start + (targetOf(node) - start) * ease(p));
+    const end = target();
+    currentTarget = end;
+    window.scrollTo(0, start + (end - start) * curve(p));
     if (p < 1) {
       frame = requestAnimationFrame(tick);
     } else {
       stop();
-      finish();
+      done?.();
     }
   };
 
@@ -117,8 +103,57 @@ export function scrollToId(id: string): boolean {
     window.addEventListener(type, stop, { passive: true });
   }
   cancelCurrent = stop;
+  currentTarget = target();
   frame = requestAnimationFrame(tick);
+}
+
+const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/**
+ * Scroll to the element with this id. Returns false when there is no such element, so the
+ * caller can let the browser handle the link. A wheel, touch or key press stops the animation.
+ */
+export function scrollToId(id: string): boolean {
+  const node = document.getElementById(id);
+  if (!node) return false;
+
+  const finish = () => {
+    // Move focus for keyboard and screen reader users, without a second jump.
+    if (!node.hasAttribute("tabindex")) node.setAttribute("tabindex", "-1");
+    node.focus({ preventScroll: true });
+    history.replaceState(history.state, "", `#${id}`);
+  };
+
+  const distance = Math.abs(targetOf(node) - window.scrollY);
+  if (reducedMotion() || distance < 2) {
+    cancelCurrent?.();
+    window.scrollTo(0, targetOf(node));
+    finish();
+    return true;
+  }
+  animateScroll(() => targetOf(node), durationFor(distance), ease, finish);
   return true;
+}
+
+// Keyboard paging is quick and decelerates, like the browser's own smooth paging.
+const pageCurve = cubicBezier(0.25, 0.8, 0.3, 1);
+
+/**
+ * Where the page is heading: the end of a running animation, or the current position. A second
+ * key press during a paging animation pages on from where the first one ends.
+ */
+export const scrollBase = () => currentTarget ?? window.scrollY;
+
+/** Scroll the window to `y` for a key press: a short eased move, instant with reduced motion. */
+export function pageTo(y: number) {
+  const end = clamp(y, 0, maxScroll());
+  if (reducedMotion()) {
+    cancelCurrent?.();
+    window.scrollTo(0, end);
+    return;
+  }
+  const distance = Math.abs(end - window.scrollY);
+  animateScroll(() => end, clamp(260 + distance * 0.18, 300, 480), pageCurve);
 }
 
 /** Click handler for `<a href="#id">`: eased scroll, unless a modifier key asks for a new tab. */

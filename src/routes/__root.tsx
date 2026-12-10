@@ -12,6 +12,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { reportLovableError } from "@/lib/lovable-error-reporting";
 import { SITE } from "@/site";
+import { installPaging } from "@/lib/paging";
 import appCss from "@/styles/app.css?url";
 
 export const Route = createRootRoute({
@@ -59,6 +60,9 @@ function RootComponent() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const first = useRef(true);
   const [announcement, setAnnouncement] = useState("");
+
+  // Space and Page Down stop where no figure or table is cut in half.
+  useEffect(() => installPaging(), []);
 
   useEffect(() => {
     if (first.current) {
