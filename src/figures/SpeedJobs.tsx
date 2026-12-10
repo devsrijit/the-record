@@ -33,7 +33,7 @@ function Grid({ ticks, at }: { ticks: readonly number[]; at: (v: number) => stri
   return (
     <>
       {ticks.map((t) => (
-        <i key={t} className="dr-grid" style={{ left: at(t) }} />
+        <i key={t} className="vr-grid" style={{ left: at(t) }} />
       ))}
     </>
   );
@@ -50,9 +50,9 @@ function Axis({
   fmt: (v: number) => string;
 }) {
   return (
-    <div className="dr-axis" aria-hidden="true">
+    <div className="vr-axis" aria-hidden="true">
       <span />
-      <span className="dr-plot">
+      <span className="vr-plot">
         {ticks.map((t) => (
           <span key={t} style={{ left: at(t) }}>
             {fmt(t)}
@@ -81,8 +81,8 @@ function Row({
   children: ReactNode;
 }) {
   return (
-    <li className="dr-row" data-focus={focus || undefined}>
-      <span className="dr-name">
+    <li className="vr-row" data-focus={focus || undefined}>
+      <span className="vr-name">
         {short ? (
           <>
             <span className="long">{name}</span>
@@ -92,10 +92,10 @@ function Row({
           name
         )}
       </span>
-      <span className="dr-plot" aria-hidden="true">
+      <span className="vr-plot" aria-hidden="true">
         {children}
       </span>
-      <span className="dr-val" aria-hidden="true">
+      <span className="vr-val" aria-hidden="true">
         {value}
       </span>
       <span className="sr-only">{said}</span>
@@ -106,7 +106,7 @@ function Row({
 /** A mark placed by a wrapper that spans the plot, so a change of value moves it by transform. */
 function Mark({ at, className, title }: { at: string; className: string; title?: string }) {
   return (
-    <span className="dr-pos" style={{ transform: `translateX(${at})` }}>
+    <span className="vr-pos" style={{ transform: `translateX(${at})` }}>
       <i className={className} title={title} />
     </span>
   );
@@ -127,12 +127,12 @@ export function JobSpread({ title, focus }: FigureProps & { focus: SpeedSlug }) 
         <div className="figtitle">
           {title} <span>· data prep speedup, 3 jobs each</span>
         </div>
-        <div className="dr-key" aria-hidden="true">
+        <div className="vr-key" aria-hidden="true">
           <span>
-            <i className="dr-job" /> one job
+            <i className="vr-job" /> one job
           </span>
           <span>
-            <i className="dr-med" /> median, reported
+            <i className="vr-med" /> median, reported
           </span>
         </div>
       </div>
@@ -144,7 +144,7 @@ export function JobSpread({ title, focus }: FigureProps & { focus: SpeedSlug }) 
         </span>
       </div>
 
-      <ol className="dr" aria-label="Each entry's three jobs and the median">
+      <ol className="vr" aria-label="Each entry's three jobs and the median">
         {SPEED_DETAIL.map((r) => {
           const lo = Math.min(...r.jobs);
           const hi = Math.max(...r.jobs);
@@ -159,16 +159,16 @@ export function JobSpread({ title, focus }: FigureProps & { focus: SpeedSlug }) 
               said={`${r.model}: jobs ${r.jobs.map((j) => j.toFixed(3)).join(", ")}; median ${fx(m)}.`}
             >
               <Grid ticks={ticks} at={at} />
-              <i className="dr-range" style={{ left: at(lo), width: span(lo, hi) }} />
+              <i className="vr-range" style={{ left: at(lo), width: span(lo, hi) }} />
               {r.jobs.map((j, k) => (
                 <Mark
                   key={k}
                   at={at(j)}
-                  className="dr-job"
+                  className="vr-job"
                   title={`job ${k + 1}: ${j.toFixed(3)}×`}
                 />
               ))}
-              <Mark at={at(m)} className="dr-med" title={`median: ${fx(m)}`} />
+              <Mark at={at(m)} className="vr-med" title={`median: ${fx(m)}`} />
             </Row>
           );
         })}
@@ -230,15 +230,15 @@ export function MedianRule({ title }: FigureProps) {
         </span>
       </div>
 
-      <ol className="dr" aria-label={`${row.model}: the three jobs and three ways to sum them up`}>
+      <ol className="vr" aria-label={`${row.model}: the three jobs and three ways to sum them up`}>
         <Row
           name="The three jobs"
           said={`The three jobs: ${jobs.map((j) => j.toFixed(3)).join(", ")}.`}
-          value={<span className="dr-dim">{jobs.length} jobs</span>}
+          value={<span className="vr-dim">{jobs.length} jobs</span>}
         >
           <Grid ticks={ticks} at={at} />
           {jobs.map((j, k) => (
-            <Mark key={k} at={at(j)} className="dr-job" title={`job ${k + 1}: ${j.toFixed(3)}×`} />
+            <Mark key={k} at={at(j)} className="vr-job" title={`job ${k + 1}: ${j.toFixed(3)}×`} />
           ))}
         </Row>
         {rules.map((r) => (
@@ -250,7 +250,7 @@ export function MedianRule({ title }: FigureProps) {
             said={`${r.name}: ${fx(r.v)}.`}
           >
             <Grid ticks={ticks} at={at} />
-            <Mark at={at(r.v)} className="dr-med" />
+            <Mark at={at(r.v)} className="vr-med" />
           </Row>
         ))}
       </ol>
@@ -278,12 +278,12 @@ export function TokenizerSpread({ title, focus }: FigureProps & { focus: SpeedSl
         <div className="figtitle">
           {title} <span>· speedup against Halo 1.3.0, 16 CPUs</span>
         </div>
-        <div className="dr-key" aria-hidden="true">
+        <div className="vr-key" aria-hidden="true">
           <span>
-            <i className="dr-bar" data-kind="prep" /> data prep
+            <i className="vr-bar" data-kind="prep" /> data prep
           </span>
           <span>
-            <i className="dr-bar" data-kind="tok" /> text tokenization
+            <i className="vr-bar" data-kind="tok" /> text tokenization
           </span>
         </div>
       </div>
@@ -296,7 +296,7 @@ export function TokenizerSpread({ title, focus }: FigureProps & { focus: SpeedSl
       </div>
 
       <ol
-        className="dr"
+        className="vr"
         data-kind="bars"
         aria-label="Data prep and text tokenization speedup per model"
       >
@@ -311,14 +311,14 @@ export function TokenizerSpread({ title, focus }: FigureProps & { focus: SpeedSl
               said={`${r.model}: data prep ${fx(prep)}, text tokenization ${fx(r.tokenization)}.`}
               value={
                 <>
-                  <span className="dr-dim">{fx(prep)}</span>
+                  <span className="vr-dim">{fx(prep)}</span>
                   <span>{fx(r.tokenization)}</span>
                 </>
               }
             >
               <Grid ticks={ticks} at={at} />
-              <i className="dr-bar" data-kind="prep" style={{ width: at(prep) }} />
-              <i className="dr-bar" data-kind="tok" style={{ width: at(r.tokenization) }} />
+              <i className="vr-bar" data-kind="prep" style={{ width: at(prep) }} />
+              <i className="vr-bar" data-kind="tok" style={{ width: at(r.tokenization) }} />
             </Row>
           );
         })}

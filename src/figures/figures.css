@@ -593,48 +593,48 @@
 
 /* ---------- speed entries: rows of name, plot and value, shared by four figures ---------- */
 
-.dr {
+.vr {
   list-style: none;
   margin: 24px 0 0;
   padding: 0;
 }
 
-.dr-row,
-.dr-axis {
+.vr-row,
+.vr-axis {
   display: grid;
   grid-template-columns: 168px minmax(0, 1fr) 64px;
   column-gap: 16px;
   align-items: center;
 }
 
-.dr-row {
+.vr-row {
   min-height: 36px;
 }
 
-.dr[data-kind="bars"] .dr-row {
+.vr[data-kind="bars"] .vr-row {
   min-height: 42px;
 }
 
-.dr[data-kind="runs"] .dr-row {
+.vr[data-kind="runs"] .vr-row {
   min-height: 48px;
 }
 
-.dr-name {
+.vr-name {
   font-size: 13px;
   line-height: 15px;
   color: var(--muted);
 }
 
-.dr-name .short {
+.vr-name .short {
   display: none;
 }
 
-.dr-row[data-focus] .dr-name {
+.vr-row[data-focus] .vr-name {
   color: var(--hi);
   font-weight: 500;
 }
 
-.dr-val {
+.vr-val {
   display: flex;
   flex-direction: column;
   font: 400 12px/1 var(--mono);
@@ -643,27 +643,27 @@
   white-space: nowrap;
 }
 
-.dr[data-kind="bars"] .dr-val {
+.vr[data-kind="bars"] .vr-val {
   gap: 0;
   font-size: 11px;
   line-height: 10px;
 }
 
-.dr-row[data-focus] .dr-val {
+.vr-row[data-focus] .vr-val {
   color: var(--hi);
 }
 
-.dr-dim,
-.dr-row[data-focus] .dr-dim {
+.vr-dim,
+.vr-row[data-focus] .vr-dim {
   color: var(--faint);
 }
 
-.dr-plot {
+.vr-plot {
   position: relative;
   align-self: stretch;
 }
 
-.dr-grid {
+.vr-grid {
   position: absolute;
   top: 0;
   bottom: 0;
@@ -673,18 +673,18 @@
 }
 
 /* A mark sits at the left edge of a wrapper as wide as the plot; the wrapper moves by percent. */
-.dr-pos {
+.vr-pos {
   position: absolute;
   inset: 0;
   pointer-events: none;
   transition: transform 460ms cubic-bezier(0.77, 0, 0.175, 1);
 }
 
-.dr-pos > i {
+.vr-pos > i {
   pointer-events: auto;
 }
 
-.dr-range {
+.vr-range {
   position: absolute;
   top: 50%;
   height: 2px;
@@ -693,11 +693,11 @@
   background: rgb(255 255 255 / 0.2);
 }
 
-.dr-row[data-focus] .dr-range {
+.vr-row[data-focus] .vr-range {
   background: rgb(var(--atk-rgb) / 0.5);
 }
 
-.dr-job {
+.vr-job {
   position: absolute;
   top: 50%;
   left: 0;
@@ -709,7 +709,7 @@
   transform: translate(-50%, -50%);
 }
 
-.dr-med {
+.vr-med {
   position: absolute;
   top: 50%;
   left: 0;
@@ -721,41 +721,41 @@
   transform: translate(-50%, -50%);
 }
 
-.dr-row[data-focus] .dr-job,
-.dr-row[data-focus] .dr-med {
+.vr-row[data-focus] .vr-job,
+.vr-row[data-focus] .vr-med {
   background: var(--atk);
 }
 
-.dr-bar {
+.vr-bar {
   position: absolute;
   left: 0;
   height: 6px;
   border-radius: 0 3px 3px 0;
 }
 
-.dr-bar[data-kind="prep"] {
+.vr-bar[data-kind="prep"] {
   top: calc(50% - 7px);
   background: rgb(255 255 255 / 0.16);
 }
 
-.dr-bar[data-kind="tok"] {
+.vr-bar[data-kind="tok"] {
   top: calc(50% + 1px);
   background: rgb(255 255 255 / 0.46);
 }
 
-.dr-row[data-focus] .dr-bar[data-kind="prep"] {
+.vr-row[data-focus] .vr-bar[data-kind="prep"] {
   background: rgb(var(--atk-rgb) / 0.38);
 }
 
-.dr-row[data-focus] .dr-bar[data-kind="tok"] {
+.vr-row[data-focus] .vr-bar[data-kind="tok"] {
   background: var(--atk);
 }
 
-.dr-axis {
+.vr-axis {
   height: 22px;
 }
 
-.dr-axis .dr-plot > span {
+.vr-axis .vr-plot > span {
   position: absolute;
   bottom: 0;
   font: 400 11px var(--mono);
@@ -766,7 +766,7 @@
 }
 
 /* The figure's key, beside the title: a sample of each mark and what it stands for. */
-.dr-key {
+.vr-key {
   display: flex;
   align-items: center;
   gap: 6px 16px;
@@ -775,13 +775,13 @@
   color: var(--muted);
 }
 
-.dr-key > span {
+.vr-key > span {
   display: inline-flex;
   align-items: center;
   gap: 7px;
 }
 
-.dr-key i {
+.vr-key i {
   position: relative;
   top: auto;
   left: auto;
@@ -790,16 +790,16 @@
   box-shadow: none;
 }
 
-.dr-key .dr-med {
+.vr-key .vr-med {
   height: 12px;
   background: var(--soft);
 }
 
-.dr-key .dr-job {
+.vr-key .vr-job {
   background: var(--soft);
 }
 
-.dr-key .dr-bar {
+.vr-key .vr-bar {
   width: 14px;
 }
 
@@ -832,15 +832,15 @@
   background: rgb(255 255 255 / 0.2);
 }
 
-.dr-row[data-focus] .rb-seg[data-kind="rest"] {
+.vr-row[data-focus] .rb-seg[data-kind="rest"] {
   background: rgb(255 255 255 / 0.34);
 }
 
-.dr[data-glide] .rb-seg {
+.vr[data-glide] .rb-seg {
   transition: width 520ms cubic-bezier(0.77, 0, 0.175, 1);
 }
 
-.dr-key .rb-seg {
+.vr-key .rb-seg {
   width: 14px;
   height: 8px;
   border-radius: 2px;
@@ -926,32 +926,32 @@
 }
 
 @media (max-width: 560px) {
-  .dr-row,
-  .dr-axis {
+  .vr-row,
+  .vr-axis {
     grid-template-columns: 76px minmax(0, 1fr) 50px;
     column-gap: 10px;
   }
 
-  .dr-name .long {
+  .vr-name .long {
     display: none;
   }
 
-  .dr-name .short {
+  .vr-name .short {
     display: inline;
   }
 
-  .dr-val {
+  .vr-val {
     font-size: 11px;
   }
 
-  .dr[data-kind="bars"] .dr-val {
+  .vr[data-kind="bars"] .vr-val {
     font-size: 10px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .dr-pos,
-  .dr[data-glide] .rb-seg {
+  .vr-pos,
+  .vr[data-glide] .rb-seg {
     transition: none;
   }
 }

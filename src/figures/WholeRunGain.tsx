@@ -50,7 +50,7 @@ export function WholeRunGain({ title, slug }: FigureProps & { slug: string }) {
         <div className="figtitle">
           {title} <span>· gain = 1 / (1 − p + p / s), s = {s}</span>
         </div>
-        <div className="dr-key" aria-hidden="true">
+        <div className="vr-key" aria-hidden="true">
           <span>
             <i className="rb-seg" data-kind="prep" /> data prep
           </span>
@@ -70,21 +70,21 @@ export function WholeRunGain({ title, slug }: FigureProps & { slug: string }) {
       </div>
 
       <ol
-        className="dr"
+        className="vr"
         data-kind="runs"
         data-glide={glide || undefined}
         aria-label="Run time, end to end"
       >
         {lanes.map((l) => (
-          <li key={l.name} className="dr-row" data-focus={l.mine || undefined}>
-            <span className="dr-name">{l.name}</span>
-            <span className="dr-plot" aria-hidden="true">
+          <li key={l.name} className="vr-row" data-focus={l.mine || undefined}>
+            <span className="vr-name">{l.name}</span>
+            <span className="vr-plot" aria-hidden="true">
               <span className="rb-run">
                 <i className="rb-seg" data-kind="prep" style={{ width: `${l.prep * 100}%` }} />
                 <i className="rb-seg" data-kind="rest" style={{ width: `${l.rest * 100}%` }} />
               </span>
             </span>
-            <span className="dr-val">{runPct(l.total)}</span>
+            <span className="vr-val">{runPct(l.total)}</span>
           </li>
         ))}
       </ol>
