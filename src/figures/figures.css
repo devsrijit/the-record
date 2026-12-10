@@ -785,176 +785,243 @@
   background: #fff;
 }
 
-/* ---------- opt-hf: the data prep pipeline, step by step ---------- */
+/* ---------- opt-hf: the data prep passes, one sweep each ---------- */
 
-table.prep {
-  width: 100%;
-  margin-top: 20px;
-  border-collapse: separate;
-  border-spacing: 10px 8px;
-  margin-left: -10px;
-  width: calc(100% + 20px);
-  table-layout: fixed;
+.pl-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
-table.prep thead th {
-  text-align: left;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--hi);
-  padding: 0 4px 4px;
-}
-
-table.prep thead th span {
-  display: block;
-  margin-top: 2px;
-  font: 400 11.5px var(--mono);
-  color: var(--muted);
-}
-
-table.prep thead th span i {
-  font-style: normal;
-  white-space: nowrap;
-}
-
-table.prep thead th:first-child {
-  width: 84px;
-}
-
-table.prep tbody th {
-  font: 400 11px var(--mono);
-  color: var(--faint);
-  text-align: left;
-  vertical-align: middle;
-  padding-left: 4px;
-}
-
-.prep-cell {
-  position: relative;
-  overflow: hidden;
-  padding: 10px 12px 12px;
-  border-radius: 10px;
-  background: rgb(255 255 255 / 0.04);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.1);
-  vertical-align: top;
-}
-
-.prep-cell.none {
-  background: none;
-  box-shadow: none;
-  outline: 1px dashed rgb(255 255 255 / 0.16);
-  outline-offset: -1px;
-  vertical-align: middle;
-}
-
-.prep-cell.none .prep-text {
-  color: var(--faint);
-  font-size: 12.5px;
-}
-
-.prep-pass {
-  display: block;
-  font: 400 11px var(--mono);
-  color: var(--muted);
-  margin-bottom: 3px;
-}
-
-.prep-text {
-  display: block;
-  font-size: 13.5px;
-  color: var(--fg);
-}
-
-.prep-detail {
-  display: block;
-  margin-top: 3px;
-  font-size: 12px;
-  line-height: 1.45;
-  color: var(--muted);
-}
-
-/* Each pass fills its cell's base line; Halo's four run one after another, the changed one at once. */
-.prep-cell:not(.none)::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  background: #fff;
-  transform: scaleX(1);
-  transform-origin: 0 50%;
-}
-
-table.prep[data-play="false"] .prep-cell:not(.none)::after {
-  transform: scaleX(0);
-}
-
-table.prep[data-play="true"] .prep-cell:not(.none)::after {
-  animation: prep-fill 700ms cubic-bezier(0.65, 0, 0.25, 1) both;
-  animation-delay: calc((var(--pass) - 1) * 760ms);
-}
-
-@keyframes prep-fill {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-.prep-replay {
-  font: 400 12.5px var(--sans);
-  color: var(--soft);
-  background: rgb(255 255 255 / 0.05);
-  border: 1px solid rgb(255 255 255 / 0.12);
+.pl-replay {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border: 0;
   border-radius: 999px;
-  padding: 5px 12px;
+  background: rgb(255 255 255 / 0.04);
+  box-shadow: inset 0 0 0 1px var(--line2);
+  color: var(--soft);
+  font: inherit;
+  font-size: 12.5px;
   cursor: pointer;
   transition:
-    background 160ms ease,
-    transform 160ms ease-out;
+    color 150ms ease,
+    background-color 150ms ease,
+    transform 160ms var(--ease);
 }
 
-.prep-replay:hover {
-  background: rgb(255 255 255 / 0.1);
+.pl-replay:hover {
+  color: var(--hi);
+  background: rgb(255 255 255 / 0.08);
 }
 
-.prep-replay:active {
+.pl-replay:active {
   transform: scale(0.97);
 }
 
-@media (max-width: 560px) {
-  /* The step names stay in the table for screen readers; on phones the cells say enough. */
-  table.prep thead th:first-child {
-    width: 0;
-    padding: 0;
+.pl-readout {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-top: 22px;
+}
+
+.pl-n {
+  font-family: var(--num);
+  font-weight: var(--num-w);
+  font-size: 44px;
+  line-height: 0.9;
+  letter-spacing: var(--num-tr);
+  color: var(--hi);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.pl-claim {
+  font-size: 15px;
+  color: var(--soft);
+  text-wrap: pretty;
+}
+
+.pl-claim b {
+  color: var(--hi);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.pl-key {
+  display: flex;
+  align-items: center;
+  gap: 8px 20px;
+  flex-wrap: wrap;
+  margin: 22px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.pl-key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pl-key .sw-doc {
+  width: 6px;
+  height: 12px;
+}
+
+.pl-aside {
+  margin-left: auto;
+  color: var(--faint);
+}
+
+/* The lane heading every variant uses: name on the left, passes and rate on the right. */
+.sw-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 10px;
+  box-shadow: inset 0 -1px 0 var(--line);
+  font-size: 13px;
+}
+
+.sw-head b {
+  color: var(--hi);
+  font-weight: 500;
+}
+
+.sw-head span {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+[data-side="mine"] > .sw-head span {
+  color: var(--atk-text);
+}
+
+.sw {
+  display: grid;
+  gap: 30px;
+  margin-top: 30px;
+}
+
+.sw-passes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sw-pass {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 210px) minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+  padding: 12px 0;
+}
+
+.sw-pass + .sw-pass {
+  box-shadow: inset 0 1px 0 var(--line);
+}
+
+.sw-n {
+  font: 400 11px var(--mono);
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.sw-what {
+  font-size: 13.5px;
+  line-height: 18px;
+  color: var(--fg);
+}
+
+.sw-what small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.sw-strip {
+  display: grid;
+  grid-template-columns: repeat(28, minmax(0, 1fr));
+  gap: 2px;
+  height: 14px;
+}
+
+.sw-doc {
+  display: block;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 0.42);
+}
+
+.sw-doc[data-side="mine"] {
+  background: var(--atk);
+}
+
+.sw-doc[data-doc="skip"],
+.sw-doc[data-doc="drop"] {
+  background: rgb(255 255 255 / 0.07);
+}
+
+/* Before the figure is seen: every document waits, unswept. */
+.pl[data-state="start"] .sw-doc:not([data-doc="skip"]) {
+  opacity: 0.14;
+}
+
+.pl[data-state="start"] .sw-doc[data-doc="drop"] {
+  background: rgb(255 255 255 / 0.42);
+}
+
+/* Each pass sweeps left to right; a pass starts when the one above has finished. */
+.pl[data-state="play"] .sw-doc[data-doc="work"] {
+  animation: sw-in 260ms var(--ease) both;
+  animation-delay: calc(var(--p) * 720ms + var(--i) * 14ms);
+}
+
+.pl[data-state="play"] .sw-doc[data-doc="drop"] {
+  animation: sw-drop 640ms var(--ease) both;
+  animation-delay: calc(var(--p) * 720ms + var(--i) * 14ms);
+}
+
+@keyframes sw-in {
+  from {
+    opacity: 0.14;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sw-drop {
+  0% {
+    opacity: 0.14;
+    background: rgb(255 255 255 / 0.42);
+  }
+  35% {
+    opacity: 1;
+    background: rgb(255 255 255 / 0.42);
+  }
+  100% {
+    opacity: 1;
+    background: rgb(255 255 255 / 0.07);
+  }
+}
+
+@media (max-width: 640px) {
+  .sw-pass {
+    grid-template-columns: 18px minmax(0, 1fr);
+    gap: 8px 12px;
   }
 
-  table.prep tbody th {
-    width: 0;
-    padding: 0;
-    font-size: 0;
-    overflow: hidden;
-  }
-
-  .prep-text {
-    font-size: 13px;
-  }
-
-  .prep-detail {
-    font-size: 11.5px;
-  }
-
-  table.prep {
-    border-spacing: 6px 6px;
-    margin-left: -6px;
-    width: calc(100% + 12px);
-  }
-
-  .prep-cell {
-    padding: 8px 9px 10px;
+  .sw-strip {
+    grid-column: 1 / -1;
   }
 }
 
