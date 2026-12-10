@@ -68,6 +68,16 @@ export function Field({ paused }: FieldProps) {
     let centres: number[] = [];
     let cardRight = 0;
     let labelSize = { left: 0, right: 0, top: 0, bottom: 0 };
+    // 1 while the labels have room, 0 while a story card covers their place (small phones):
+    // first the "ignored it / followed it" captions go, then the counts themselves.
+    let labelRoom = 1;
+    let captionRoom = 1;
+    let topRoom = 1;
+    let numberHeight = 0;
+    const captions = [left, right]
+      .map((node) => node.querySelector<HTMLElement>(":scope > span:not(.n)"))
+      .filter((node): node is HTMLElement => node !== null);
+    const cards = Array.from(document.querySelectorAll<HTMLElement>(".step .card"));
 
     // A camera that puts the figure's outline inside a screen box (px).
     const fit = (box: Box, fade = 1): Camera => {
@@ -97,6 +107,7 @@ export function Field({ paused }: FieldProps) {
         top: top.offsetHeight,
         bottom: Math.max(left.offsetHeight, right.offsetHeight),
       };
+      numberHeight = left.querySelector<HTMLElement>(".n")?.offsetHeight ?? labelSize.bottom;
       const gap = 20;
       const side = narrow ? 16 : 40;
       const room = Math.max(labelSize.left, labelSize.right) / 2;
@@ -259,9 +270,27 @@ export function Field({ paused }: FieldProps) {
       const minLeft = 16 + (narrow ? 0 : clamp(f) * (cardRight + 8));
       leftX = Math.max(leftX, minLeft + labelSize.left / 2);
       rightX = Math.min(rightX, W - 16 - labelSize.right / 2);
-      place(top, trunkX, outlineTop - 16, "-50%", "-100%", opacity);
-      place(left, leftX, outlineBottom + 18, "-50%", "0px", opacity);
-      place(right, rightX, outlineBottom + 18, "-50%", "0px", opacity);
+      // On a phone the card sits under the field. Where a short screen leaves no room for the
+      // counts between the header and the card, fade them out rather than overlap the card.
+      let cardTop = Infinity;
+      if (narrow) {
+        for (const card of cards) {
+          const box = card.getBoundingClientRect();
+          if (box.top >= 0 && box.top < H) cardTop = Math.min(cardTop, box.top);
+        }
+      }
+      const clearOfHeader = outlineTop - 16 - labelSize.top >= (narrow ? 64 : 0);
+      const fitsAll = outlineBottom + 18 + labelSize.bottom <= cardTop - 6;
+      const fitsNumbers = outlineBottom + 18 + numberHeight <= cardTop;
+      const ease = reduce ? 1 : Math.min(1, dt * 10);
+      topRoom += ((clearOfHeader ? 1 : 0) - topRoom) * ease;
+      labelRoom += ((fitsNumbers ? 1 : 0) - labelRoom) * ease;
+      captionRoom += ((fitsAll ? 1 : 0) - captionRoom) * ease;
+      for (const caption of captions) caption.style.opacity = captionRoom.toFixed(3);
+      const shown = opacity * labelRoom;
+      place(top, trunkX, outlineTop - 16, "-50%", "-100%", opacity * topRoom);
+      place(left, leftX, outlineBottom + 18, "-50%", "0px", shown);
+      place(right, rightX, outlineBottom + 18, "-50%", "0px", shown);
 
       frame = requestAnimationFrame(tick);
     };
