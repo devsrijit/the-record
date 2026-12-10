@@ -8,12 +8,28 @@ import {
   useRouterState,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { reportLovableError } from "@/lib/lovable-error-reporting";
 import { SITE } from "@/site";
 import { installPaging } from "@/lib/paging";
 import appCss from "@/styles/app.css?url";
+
+// Agentation: a feedback toolbar for design review. Development only, and only in the browser.
+const Agentation = import.meta.env.DEV
+  ? lazy(() => import("agentation").then((m) => ({ default: m.Agentation })))
+  : null;
+
+function DevFeedback() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
+  if (!Agentation || !ready) return null;
+  return (
+    <Suspense fallback={null}>
+      <Agentation endpoint="http://localhost:4747" />
+    </Suspense>
+  );
+}
 
 export const Route = createRootRoute({
   head: () => ({
@@ -97,6 +113,7 @@ function RootShell({ children }: { children: ReactNode }) {
           Skip to the content
         </a>
         {children}
+        <DevFeedback />
         <Scripts />
       </body>
     </html>
