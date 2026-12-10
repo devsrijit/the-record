@@ -15,14 +15,17 @@ import { SITE } from "@/site";
 import { installPaging } from "@/lib/paging";
 import appCss from "@/styles/app.css?url";
 
-// Agentation: a feedback toolbar for design review. Development only, and only in the browser.
+// Agentation: a feedback toolbar for design review. Only in a development build, and only when
+// the page is opened on this machine: Lovable's preview and a shared tunnel never show it.
 const Agentation = import.meta.env.DEV
   ? lazy(() => import("agentation").then((m) => ({ default: m.Agentation })))
   : null;
 
 function DevFeedback() {
   const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
+  useEffect(() => {
+    setReady(["localhost", "127.0.0.1", "[::1]"].includes(window.location.hostname));
+  }, []);
   if (!Agentation || !ready) return null;
   return (
     <Suspense fallback={null}>
