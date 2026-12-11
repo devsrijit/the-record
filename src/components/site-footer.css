@@ -309,6 +309,11 @@
   transform: translateX(-50%);
 }
 
+/* Without a running scene the canvas steps aside, so the HTML receipt takes the clicks. */
+.site-footer:not([data-gl]) .rc-gl {
+  display: none;
+}
+
 /* The printer: matte plastic, a top face behind the slot, a front face below it. */
 .rc-printer {
   position: relative;

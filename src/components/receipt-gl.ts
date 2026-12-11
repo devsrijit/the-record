@@ -381,7 +381,7 @@ export function startReceiptGL(opts: {
     premultipliedAlpha: true,
     alpha: true,
   });
-  if (!gl) return null;
+  if (!gl || gl.isContextLost()) return null;
 
   let program: WebGLProgram;
   try {
@@ -412,12 +412,14 @@ export function startReceiptGL(opts: {
       index.set([a, b, a + 1, a + 1, b, b + 1], k);
       k += 6;
     }
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  const vertices = gl.createBuffer();
+  const indices = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, vertices);
   gl.bufferData(gl.ARRAY_BUFFER, grid, gl.STATIC_DRAW);
   const loc = gl.getAttribLocation(program, "aGrid");
   gl.enableVertexAttribArray(loc);
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, indices);
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, index, gl.STATIC_DRAW);
 
   const u = (name: string) => gl.getUniformLocation(program, name);
@@ -636,6 +638,8 @@ export function startReceiptGL(opts: {
   };
   const onLost = (e: Event) => {
     e.preventDefault();
+    cancelAnimationFrame(raf);
+    visible = false;
     opts.onLost();
   };
   canvas.addEventListener("pointermove", onMove);
@@ -667,7 +671,12 @@ export function startReceiptGL(opts: {
       canvas.removeEventListener("pointerleave", onLeave);
       canvas.removeEventListener("click", onClick);
       canvas.removeEventListener("webglcontextlost", onLost);
-      gl.getExtension("WEBGL_lose_context")?.loseContext();
+      // Free this scene's own resources only. Losing the context on purpose would leave a dead
+      // context on the canvas for the next scene, if React keeps the element.
+      gl.deleteTexture(texture);
+      gl.deleteBuffer(vertices);
+      gl.deleteBuffer(indices);
+      gl.deleteProgram(program);
     },
   };
 }

@@ -199,7 +199,8 @@ export function SiteFooter({ current }: { current?: string }) {
             </article>
           </div>
 
-          <canvas className="rc-gl" ref={canvas} aria-hidden="true" />
+          {/* A fresh canvas for each page, so a scene never inherits another one's context. */}
+          <canvas key={`${address}-${reduce}`} className="rc-gl" ref={canvas} aria-hidden="true" />
 
           <div className="rc-printer" aria-hidden="true">
             <span className="rc-slot" />
