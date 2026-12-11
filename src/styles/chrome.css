@@ -178,126 +178,295 @@
   }
 }
 
-/* ---------- footer ---------- */
+/* ---------- footer ----------
+   Two hands cradle the white circle, and the copy sits inside it. The whole footer, from the
+   top of the hands to the credits, fits in one screen under the header: the scene's width --W
+   is set by the window's height as well as its width. */
 
 .site-footer {
+  /* The share of the image's height that holds the hands. */
+  --band: calc(1 - var(--top) - var(--bottom));
+  /* Room the hands must leave: the header, the credits, and air between. */
+  --chrome: 176px;
+  --W: max(900px, min(max(100vw, 1000px), (100svh - var(--chrome)) / (var(--band) * 2 / 3)));
+  --H: calc(var(--W) * 2 / 3);
+  --ring: calc(var(--W) * var(--d));
+  /* How far the ring and the copy lag behind the page as the footer comes up. */
+  --rise: calc(var(--ring) * 0.3);
+  /* Where the hands start, under the fixed header. */
+  --lead: 80px;
   position: relative;
   background: #000;
-  padding: 140px 24px 40px;
+  padding: 0 24px 28px;
+  overflow-x: clip;
+  view-timeline: --foot block;
 }
 
 .end {
-  /* The ring's 600px glow is wider than a phone; clip it sideways without a scroll box. */
-  overflow-x: clip;
+  position: relative;
   max-width: 1000px;
   margin: 0 auto;
+  display: grid;
+  /* One column the width of the content, so the full-width scene does not widen it. */
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
   text-align: center;
 }
 
-.end .mark {
+.end-copy,
+.scene {
+  grid-area: 1 / 1;
+  align-self: start;
+}
+
+/* The copy is centred on the ring. Its size follows the ring's size. */
+.end-copy {
   position: relative;
-  width: 120px;
-  height: 120px;
-  margin: -24px auto;
-  isolation: isolate;
-}
-
-.end .mark .ring {
-  width: 120px;
-  height: 120px;
-}
-
-.end .mark::before,
-.end .mark::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: 50%;
-  top: 50%;
-  width: 600px;
-  height: 600px;
-  margin: -300px 0 0 -300px;
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-.end .mark::before {
-  background: radial-gradient(
-    closest-side,
-    rgb(255 255 255 / 0.075) 0%,
-    rgb(255 255 255 / 0.0578) 5%,
-    rgb(255 255 255 / 0.0444) 10%,
-    rgb(255 255 255 / 0.034) 15%,
-    rgb(255 255 255 / 0.0259) 20%,
-    rgb(255 255 255 / 0.0197) 25%,
-    rgb(255 255 255 / 0.0149) 30%,
-    rgb(255 255 255 / 0.0112) 35%,
-    rgb(255 255 255 / 0.0084) 40%,
-    rgb(255 255 255 / 0.0062) 45%,
-    rgb(255 255 255 / 0.0046) 50%,
-    rgb(255 255 255 / 0.0034) 55%,
-    rgb(255 255 255 / 0.0024) 60%,
-    rgb(255 255 255 / 0.0017) 65%,
-    rgb(255 255 255 / 0.0012) 70%,
-    rgb(255 255 255 / 0.0008) 75%,
-    rgb(255 255 255 / 0.0005) 80%,
-    rgb(255 255 255 / 0.0003) 85%,
-    rgb(255 255 255 / 0.0002) 90%,
-    rgb(255 255 255 / 0.0001) 95%,
-    rgb(255 255 255 / 0) 100%
-  );
-  animation: breathe 8s ease-in-out infinite;
-}
-
-.end .mark::after {
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: 0.07;
-  mask-image: radial-gradient(closest-side, #000, rgb(0 0 0 / 0.4) 50%, transparent);
-}
-
-@keyframes breathe {
-  0%,
-  100% {
-    opacity: 0.75;
-  }
-
-  50% {
-    opacity: 1;
-  }
+  z-index: 3;
+  margin-top: calc(var(--lead) + var(--H) * (var(--hy) - var(--top)));
+  translate: 0 -50%;
+  width: calc(var(--ring) * 0.7);
 }
 
 .end h2 {
   font-family: var(--head);
   font-weight: 400;
-  font-size: clamp(28px, 3vw, 38px);
-  line-height: 1.15;
+  font-size: clamp(26px, calc(var(--ring) * 0.074), 40px);
+  line-height: 1.1;
   color: var(--hi);
-  margin: 40px auto 0;
-  max-width: 18em;
+  margin: 0 auto;
+  max-width: 11em;
   text-wrap: balance;
   letter-spacing: -0.015em;
 }
 
 .end p {
-  margin: 14px auto 0;
+  margin: 0.9em auto 0;
   color: var(--soft);
-  font-size: 15px;
-  max-width: 44ch;
+  font-size: clamp(14px, calc(var(--ring) * 0.031), 16px);
+  max-width: 30ch;
+  /* Two lines of about equal length, so the block reads as centred in the ring. */
+  text-wrap: balance;
 }
 
 .end .cta {
   margin-top: 26px;
+  /* The two buttons stay on one line: the ring is wider than the copy box at their height. */
+  margin-inline: -48px;
   display: flex;
   gap: 8px;
   justify-content: center;
-  flex-wrap: wrap;
 }
 
+/* ---------- the scene ---------- */
+
+.scene {
+  position: relative;
+  justify-self: start;
+  left: 50%;
+  translate: -50% 0;
+  width: var(--W);
+  height: var(--H);
+  /* The image has empty bands above and below the hands: the top band sits under the header,
+     the bottom band under the credits. */
+  margin-top: calc(var(--lead) - var(--H) * var(--top));
+  margin-bottom: calc(var(--H) * var(--bottom) * -1 + 8px);
+  pointer-events: none;
+}
+
+/* The image is drawn twice, each copy clipped to one hand, so each hand can move on its own. */
+.hand {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* Soft edges on all four sides, for windows wider than the scene. */
+  mask-image:
+    linear-gradient(to bottom, transparent, #000 7%, #000 92%, transparent),
+    linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+  mask-composite: intersect;
+}
+
+.hand-l {
+  clip-path: inset(0 50% 0 0);
+}
+
+.hand-r {
+  clip-path: inset(0 0 0 50%);
+}
+
+/* The ring is 84% of the halo box, so the box is the diameter over 0.84. */
+.halo {
+  position: absolute;
+  left: calc(var(--hx) * 100%);
+  top: calc(var(--hy) * 100%);
+  width: calc(var(--d) * 100% / 0.84);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  /* Light adds to the stone under it instead of covering it. */
+  mix-blend-mode: screen;
+}
+
+.halo svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* The glow: a gradient 1.8 times the halo box, so it can reach past the ring. */
+.halo-light {
+  position: absolute;
+  inset: -40%;
+  border-radius: 50%;
+  background: var(--light);
+}
+
+/* Dither: noise of about one brightness step over the glow breaks up the 8-bit contours in its
+   dark tail. It is too faint to see as grain on black. */
+.halo-light::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.012;
+  mask-image: radial-gradient(closest-side, #000 70%, transparent);
+}
+
+/* ---------- scroll: the footer rises over the last section ----------
+   Tied to the scroll position, not to time: nothing moves unless the reader scrolls. As the
+   footer comes up, the section above it dims and falls back, the hands close in on the ring
+   from a little apart and below, and the ring rises slower than the page, so it reads as
+   further away. At rest, every layer is at its place in the image. */
+
+@supports (animation-timeline: view()) {
+  html {
+    timeline-scope: --foot;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    /* The list above stays sharp while it is read. It falls back only once the footer covers
+       a third of the screen, and it never slides under the footer. */
+    .entries-section,
+    .entry-more {
+      transform-origin: 50% 100%;
+      animation: foot-recede linear both;
+      animation-timeline: --foot;
+      animation-range: entry 35% entry 100%;
+    }
+
+    .site-footer .hand-l,
+    .site-footer .hand-r,
+    .site-footer .halo,
+    .site-footer .end-copy {
+      animation: linear both;
+      animation-timeline: --foot;
+      animation-range: entry 10% entry 100%;
+    }
+
+    .site-footer .hand-l {
+      animation-name: foot-hand-l;
+    }
+
+    .site-footer .hand-r {
+      animation-name: foot-hand-r;
+    }
+
+    .site-footer .halo {
+      animation-name: foot-ring;
+    }
+
+    /* The copy sits in the ring, so it moves with the ring. */
+    .site-footer .end-copy {
+      animation-name: foot-copy;
+    }
+  }
+}
+
+@keyframes foot-recede {
+  to {
+    scale: 0.98;
+    opacity: 0.35;
+  }
+}
+
+@keyframes foot-hand-l {
+  from {
+    translate: -4% 7%;
+  }
+}
+
+@keyframes foot-hand-r {
+  from {
+    translate: 4% 7%;
+  }
+}
+
+@keyframes foot-ring {
+  from {
+    translate: -50% calc(-50% + var(--rise));
+    opacity: 0.4;
+  }
+}
+
+@keyframes foot-copy {
+  from {
+    translate: 0 calc(-50% + var(--rise));
+  }
+}
+
+/* ---------- phones: the copy above the hands ----------
+   Below 821px the ring is too small to hold the copy, so the copy sits above the scene. */
+
+@media (max-width: 820px) {
+  .site-footer {
+    --W: max(100vw, 720px);
+    --lead: 24px;
+    padding-top: 72px;
+  }
+
+  .end-copy {
+    grid-area: 1 / 1;
+  }
+
+  .scene {
+    grid-area: 2 / 1;
+  }
+
+  .end-copy {
+    margin-top: 0;
+    translate: none;
+    width: auto;
+  }
+
+  .site-footer .end-copy {
+    animation: none;
+  }
+
+  .end h2 {
+    font-size: 30px;
+  }
+
+  .end .cta {
+    margin-inline: 0;
+    flex-wrap: wrap;
+  }
+
+  .end p {
+    font-size: 15px;
+  }
+}
+
+/* The credits, under a hairline lit from the middle, as if by the ring above it. */
 .foot {
+  position: relative;
+  z-index: 2;
   max-width: 1000px;
-  margin: 110px auto 0;
+  margin: 0 auto;
   padding-top: 22px;
-  border-top: 1px solid var(--line);
   display: flex;
   justify-content: space-between;
   gap: 16px;
@@ -305,6 +474,19 @@
   font-size: 13px;
   line-height: 18px;
   color: var(--muted);
+}
+
+.foot::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    rgb(255 255 255 / 0.04),
+    rgb(255 255 255 / 0.34) 50%,
+    rgb(255 255 255 / 0.04)
+  );
 }
 
 .foot a {
