@@ -1,9 +1,12 @@
 import { Link } from "@tanstack/react-router";
+import { useEffect, useRef, useState, type FocusEvent } from "react";
 
 import { Ring } from "@/components/Ring";
+import { useReducedMotion } from "@/lib/hooks";
 import { onHomeSectionClick } from "@/lib/scroll";
 import { SITE } from "@/site";
 
+import { startReceiptGL, type ReceiptGL } from "./receipt-gl";
 import { Credits, GROUPS, said, usePlayOnce } from "./shared";
 
 /**
@@ -25,13 +28,52 @@ function bars(text: string) {
   return { out, width: x };
 }
 
-/** Variant a: the closing block is a receipt that prints the eight headline numbers. */
+/**
+ * Variant a: the closing block is a receipt that rises out of a thermal printer. The HTML receipt
+ * is the accessible copy and the layout source; WebGL draws it as a lit, curled sheet on top.
+ */
 export function ReceiptFooter({ current, path }: { current?: string; path: string }) {
-  const { ref, state } = usePlayOnce<HTMLDivElement>();
+  const { ref, state } = usePlayOnce<HTMLDivElement>(0.3);
+  const reduce = useReducedMotion();
   const code = bars(`${path}.md`);
+  const paper = useRef<HTMLElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const scene = useRef<ReceiptGL | null>(null);
+  const first = useRef(state);
+  first.current = state;
+  const [gl, setGl] = useState(false);
+
+  // Start the sheet once the fonts have loaded, since the texture is drawn from the text.
+  useEffect(() => {
+    let alive = true;
+    void document.fonts.ready.then(() => {
+      if (!alive || !canvas.current || !paper.current) return;
+      scene.current = startReceiptGL({
+        canvas: canvas.current,
+        paper: paper.current,
+        reduce,
+        state: first.current,
+        onLost: () => setGl(false),
+      });
+      setGl(!!scene.current);
+    });
+    return () => {
+      alive = false;
+      scene.current?.destroy();
+      scene.current = null;
+    };
+  }, [reduce]);
+
+  useEffect(() => scene.current?.setState(state), [state, gl]);
+
+  // Keyboard focus on a link of the hidden receipt draws a ring on the sheet.
+  const onFocus = (e: FocusEvent) => {
+    const links = [...(paper.current?.querySelectorAll("a.rc-line") ?? [])];
+    scene.current?.setFocus(links.indexOf(e.target));
+  };
 
   return (
-    <footer className="site-footer fx-receipt" data-state={state}>
+    <footer className="site-footer fx-receipt" data-state={state} data-gl={gl || undefined}>
       <div className="rc-stage">
         <div className="rc-copy">
           <h2>Every number on this page has a receipt.</h2>
@@ -51,10 +93,19 @@ export function ReceiptFooter({ current, path }: { current?: string; path: strin
           </div>
         </div>
 
-        <div className="rc-printer" ref={ref}>
-          <div className="rc-slot" aria-hidden="true" />
+        <div className="rc-credits">
+          <Credits />
+        </div>
+
+        <div className="rc-machine" ref={ref}>
           <div className="rc-feed">
-            <article className="rc-paper" aria-label="The eight headline numbers">
+            <article
+              className="rc-paper"
+              ref={paper}
+              aria-label="The eight headline numbers"
+              onFocus={onFocus}
+              onBlur={() => scene.current?.setFocus(-1)}
+            >
               <header className="rc-top">
                 <span className="rc-mark" aria-hidden="true">
                   <Ring />
@@ -63,11 +114,14 @@ export function ReceiptFooter({ current, path }: { current?: string; path: strin
                 <span>
                   {SITE.competition.organizer} · {SITE.competition.name}
                 </span>
-                <span>Halo {SITE.halo.version} · December 2026</span>
+                <span>
+                  Halo {SITE.halo.version} · {SITE.author.name}
+                </span>
               </header>
 
               {GROUPS.map((group) => (
                 <section key={group.name} className="rc-group">
+                  <i className="rc-rule" data-rule="" aria-hidden="true" />
                   <h3>
                     <b>{group.name}</b>
                     <span>{group.unit}</span>
@@ -98,6 +152,7 @@ export function ReceiptFooter({ current, path }: { current?: string; path: strin
                 </section>
               ))}
 
+              <i className="rc-rule" data-rule="" aria-hidden="true" />
               <dl className="rc-total">
                 <div>
                   <dt>Entries</dt>
@@ -120,11 +175,15 @@ export function ReceiptFooter({ current, path }: { current?: string; path: strin
               <p className="rc-thanks">Thank you for reading</p>
             </article>
           </div>
-        </div>
-      </div>
 
-      <div className="foot">
-        <Credits />
+          <canvas className="rc-gl" ref={canvas} aria-hidden="true" />
+
+          <div className="rc-printer" aria-hidden="true">
+            <span className="rc-slot" />
+            <span className="rc-led" />
+          </div>
+          <span className="rc-bar" aria-hidden="true" />
+        </div>
       </div>
     </footer>
   );
