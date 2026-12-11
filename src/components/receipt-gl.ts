@@ -454,11 +454,14 @@ export function startReceiptGL(opts: {
     const dpr = Math.min(2, window.devicePixelRatio || 1);
     const box = canvas.getBoundingClientRect();
     const pbox = paper.getBoundingClientRect();
+    // The slot is the bottom of the feed box, which never moves. The HTML paper inside it may
+    // still be pushed down into the printer, waiting to print.
+    const fbox = (paper.parentElement ?? paper).getBoundingClientRect();
     cssW = box.width;
     cssH = box.height;
     canvas.width = Math.round(cssW * dpr);
     canvas.height = Math.round(cssH * dpr);
-    slot = [pbox.left - box.left + pbox.width / 2, pbox.bottom - box.top];
+    slot = [fbox.left - box.left + fbox.width / 2, fbox.bottom - box.top];
     const max = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
     sheet = rasterize(paper, Math.min(3, max / Math.max(pbox.width, pbox.height)));
     gl.bindTexture(gl.TEXTURE_2D, texture);
