@@ -15,7 +15,6 @@ import { useReducedMotion } from "@/lib/hooks";
 import { SITE } from "@/site";
 
 import { Field } from "./Field";
-
 const NAV = [
   { href: "#story", label: "Story" },
   { href: "#results", label: "Results" },
@@ -82,11 +81,17 @@ export function HomePage() {
         <section className="hero" id="top" data-cam="" aria-labelledby="title">
           <div className="head">
             <h1 id="title">{SITE.title}</h1>
+            <p className="lede">
+              Three open models trained to stop obeying instructions hidden in their tool results,
+              and Halo&apos;s data prep made 7 to 9 times faster.
+            </p>
             <p className="byline">
-              <b>{SITE.author.name}</b> · {SITE.competition.name}, December 2026 · three fine-tunes
-              &amp; five optimizations for <b>Halo {SITE.halo.version}</b>
+              <b>{SITE.author.name}</b> · {SITE.competition.organizer}&apos;s{" "}
+              {SITE.competition.name}
             </p>
           </div>
+          {/* The field fits the fork into this empty box, with the hand above it. */}
+          <div className="hero-fig" />
         </section>
 
         <div className="story" id="story">

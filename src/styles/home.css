@@ -14,6 +14,10 @@ html:has(.home) {
   z-index: 0;
 }
 
+/* ---------- the hero: the title on the left, the fork on the right ----------
+   The figure's place is the empty .hero-fig box: the field fits the fork into it, on the same
+   side the story cards keep it, so the hero and the story read as one move. */
+
 .hero {
   position: relative;
   z-index: 2;
@@ -22,44 +26,185 @@ html:has(.home) {
   pointer-events: none;
   scroll-snap-align: start;
   scroll-snap-stop: always;
+  display: grid;
+  grid-template-columns: minmax(0, 600px) minmax(0, 1fr);
+  column-gap: 48px;
+  align-items: center;
+  padding: 64px var(--gut) 0;
 }
 
 .hero .head {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: clamp(108px, 15vh, 156px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 0 24px;
+  /* Optically centred: a touch above the middle of the screen. */
+  margin-top: -4svh;
 }
 
 .hero h1 {
   font-family: var(--head);
   font-weight: 400;
-  font-size: clamp(34px, 3.75vw, 54px);
-  line-height: 1.08;
-  letter-spacing: -0.018em;
+  font-size: clamp(42px, 4.3vw, 64px);
+  line-height: 1.03;
+  letter-spacing: -0.024em;
   color: var(--hi);
   margin: 0;
   text-wrap: balance;
-  max-width: 16em;
+  max-width: 10.6em;
 }
 
-.byline {
-  margin: 22px 0 0;
-  font-size: 14px;
-  line-height: 21px;
+.hero .lede {
+  margin: 28px 0 0;
+  max-width: 30em;
+  font-size: 17px;
+  line-height: 27px;
   color: var(--soft);
-  max-width: 560px;
-  text-wrap: balance;
+  text-wrap: pretty;
 }
 
-.byline b {
+.hero .byline {
+  margin: 30px 0 0;
+  max-width: 30em;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--muted);
+  text-wrap: pretty;
+}
+
+.hero .byline b {
   color: var(--hi);
   font-weight: 400;
+}
+
+/* The hand needs the sky above the trunk. */
+.hero .hero-fig {
+  align-self: stretch;
+  margin: 34svh 0 36px;
+}
+
+/* Below 1000px the title and the fork do not both fit side by side, so the hero stacks. */
+@media (max-width: 1000px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    align-items: start;
+    padding: 104px 24px 0;
+  }
+
+  .hero .head {
+    margin-top: 0;
+  }
+
+  .hero h1 {
+    font-size: clamp(34px, 9vw, 44px);
+  }
+
+  .hero .lede {
+    margin-top: 18px;
+    font-size: 15px;
+    line-height: 23px;
+  }
+
+  .hero .byline {
+    margin-top: 16px;
+  }
+
+  /* Clear sky between the text and the fingertip. The fork stays on the page's centre line,
+     as in the story. */
+  .hero .hero-fig {
+    margin: min(132px, 14svh) 0 16px;
+  }
+
+  /* On a phone the hand is smaller, and its arm comes out of the dark later and faster. */
+  .fsrc-hand {
+    --hw: calc(var(--u) * 0.62);
+    --fade-from: max(26%, var(--clear, 0px));
+    mask-image:
+      linear-gradient(to bottom, transparent var(--fade-from), #000 calc(var(--fade-from) + 30%)),
+      linear-gradient(to left, transparent, #000 14%);
+  }
+
+  /* Beside the fingertip the run's name has half the screen, so it may wrap. */
+  .flab.top[data-beside] {
+    width: max-content;
+    max-width: calc(50vw - 32px);
+  }
+
+  .flab.top[data-beside] .state,
+  .flab.top[data-beside] .sub {
+    white-space: normal;
+    text-wrap: balance;
+  }
+}
+
+/* Short phones: the text gives up some size so the fork and its counts still fit on the screen. */
+@media (max-width: 1000px) and (max-height: 700px) {
+  .hero {
+    min-height: 0;
+    padding-top: 84px;
+  }
+
+  .hero h1 {
+    font-size: clamp(28px, 8.2vw, 34px);
+  }
+
+  .hero .lede {
+    margin-top: 12px;
+    font-size: 14px;
+    line-height: 21px;
+  }
+
+  .hero .byline {
+    margin-top: 10px;
+  }
+
+  .hero .hero-fig {
+    margin-top: 10svh;
+  }
+}
+
+/* ---------- where the stream starts: a marble hand and a soft light ----------
+   Placed by the field every frame at the top of the trunk. --u is the length of one field unit
+   in pixels, so everything here is sized in the field's own units. */
+
+.fsrc {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  --u: 400px;
+}
+
+.fsrc-light {
+  position: absolute;
+  left: calc(var(--u) * -0.3);
+  top: calc(var(--u) * -0.3);
+  width: calc(var(--u) * 0.6);
+  height: calc(var(--u) * 0.6);
+  border-radius: 50%;
+  background: var(--light);
+}
+
+/* The hand: the tip of its index finger on the top of the trunk. */
+.fsrc-hand {
+  position: absolute;
+  --hw: calc(var(--u) * 0.82);
+  width: var(--hw);
+  height: auto;
+  left: calc(var(--hw) * var(--tx) * -1);
+  /* Lowered a hair, so the light at the fingertip touches the first points of the stream. */
+  top: calc(var(--hw) * var(--aspect) * var(--ty) * -1 + var(--u) * 0.014);
+  max-width: none;
+  /* The arm comes out of the dark from --fade-from down, so it never runs into the header.
+     --clear, set by the field, pushes that start below the hero's text where the hand sits
+     under it. */
+  --fade-from: max(16%, var(--clear, 0px));
+  mask-image:
+    linear-gradient(to bottom, transparent var(--fade-from), #000 calc(var(--fade-from) + 42%)),
+    linear-gradient(to left, transparent, #000 14%);
+  mask-composite: intersect;
+  /* The hand drifts about its fingertip (see the field). */
+  transform-origin: calc(var(--hw) * var(--tx)) calc(var(--hw) * var(--aspect) * var(--ty));
+  will-change: transform;
 }
 
 /* ---------- labels on the fork, placed by the field every frame ---------- */
@@ -380,16 +525,6 @@ html:has(.home) {
 
   .flab .n {
     font-size: 28px;
-  }
-}
-
-@media (max-width: 560px) {
-  .hero {
-    min-height: 620px;
-  }
-
-  .byline {
-    font-size: 13px;
   }
 }
 
