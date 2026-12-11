@@ -32,6 +32,75 @@ function seeded(seed: number) {
   };
 }
 
+/**
+ * One stroke of a felt highlighter from x0 to x1: chisel-cut ends at the same slant, a slight rise
+ * across the line, wavy edges where the ink pools a little darker, felt streaks along the stroke,
+ * and more ink where the pen lands and where it lifts.
+ */
+function marker(
+  g: CanvasRenderingContext2D,
+  x0: number,
+  x1: number,
+  mid: number,
+  height: number,
+  rnd: () => number,
+) {
+  const rise = -1.1 / (x1 - x0);
+  const chisel = 3.2;
+  const phase = rnd() * 6;
+  const top = (x: number) => mid - height / 2 + rise * (x - x0) + 0.35 * Math.sin(x * 0.19 + phase);
+  const bottom = (x: number) =>
+    mid + height / 2 + rise * (x - x0) + 0.35 * Math.sin(x * 0.23 + phase * 1.7);
+
+  const path = new Path2D();
+  path.moveTo(x0 + chisel, top(x0));
+  for (let x = x0 + chisel; x <= x1 + chisel; x += 3) path.lineTo(x, top(x));
+  path.lineTo(x1 + chisel, top(x1));
+  path.lineTo(x1, bottom(x1));
+  for (let x = x1; x >= x0; x -= 3) path.lineTo(x, bottom(x));
+  path.lineTo(x0, bottom(x0));
+  path.closePath();
+
+  g.save();
+  g.globalCompositeOperation = "multiply";
+  g.clip(path);
+  g.fillStyle = "rgba(255, 98, 180, 0.36)";
+  g.fill(path);
+
+  // Felt streaks: thin lines along the stroke, each a little lighter or darker, some ending early.
+  for (let y = mid - height / 2 - 2; y < mid + height / 2 + 2; y += 0.55) {
+    const start = x0 + rnd() * 3;
+    const end = x1 + chisel - rnd() * rnd() * 22;
+    g.fillStyle = `rgba(236, 64, 150, ${0.03 + rnd() * 0.09})`;
+    g.beginPath();
+    g.moveTo(start, y + rise * (start - x0));
+    g.lineTo(end, y + rise * (end - x0));
+    g.lineTo(end, y + 0.4 + rise * (end - x0));
+    g.lineTo(start, y + 0.4 + rise * (start - x0));
+    g.fill();
+  }
+
+  // Ink pools along both edges.
+  g.lineWidth = 1.1;
+  g.strokeStyle = "rgba(230, 60, 145, 0.2)";
+  for (const edge of [top, bottom]) {
+    g.beginPath();
+    for (let x = x0; x <= x1 + chisel; x += 3) g.lineTo(x, edge(x));
+    g.stroke();
+  }
+
+  // More ink where the pen lands and where it lifts.
+  const ends = g.createLinearGradient(x0, 0, x1 + chisel, 0);
+  const span = x1 + chisel - x0;
+  ends.addColorStop(0, "rgba(232, 60, 148, 0.26)");
+  ends.addColorStop(Math.min(0.5, 9 / span), "rgba(232, 60, 148, 0)");
+  ends.addColorStop(Math.max(0.5, 1 - 7 / span), "rgba(232, 60, 148, 0)");
+  ends.addColorStop(1, "rgba(232, 60, 148, 0.3)");
+  g.fillStyle = ends;
+  g.fill(path);
+  g.restore();
+}
+
 function rasterize(paper: HTMLElement, scale: number): Sheet {
   const box = paper.getBoundingClientRect();
   const width = box.width;
@@ -60,26 +129,11 @@ function rasterize(paper: HTMLElement, scale: number): Sheet {
     g.fillRect(rnd() * width, rnd() * length, 0.5 + rnd() * 2.5, 0.3);
   }
 
-  // The highlighter on the page being read: two loose passes, slightly off each other.
-  g.save();
-  g.globalCompositeOperation = "multiply";
+  // The highlighter on the page being read, under the ink.
   for (const el of paper.querySelectorAll('[aria-current="page"]')) {
     const r = rel(el);
-    for (const [dy, alpha] of [
-      [0, 0.42],
-      [0.8, 0.22],
-    ] as const) {
-      g.fillStyle = `rgba(244, 91, 176, ${alpha})`;
-      g.beginPath();
-      g.moveTo(r.x - 4, r.y + 2 + dy);
-      g.lineTo(r.x + r.w + 3, r.y + 0.5 + dy);
-      g.lineTo(r.x + r.w + 5, r.y + r.h - 1 + dy);
-      g.lineTo(r.x - 3, r.y + r.h + 0.5 + dy);
-      g.closePath();
-      g.fill();
-    }
+    marker(g, r.x - 5, r.x + r.w + 4, r.y + r.h / 2 + 0.5, r.h + 1, rnd);
   }
-  g.restore();
 
   // Thermal ink is never quite black, and a print line fades a little at random.
   const fade = new Map<number, number>();
@@ -276,7 +330,7 @@ void main() {
     // Soft edges stand in for a blur: the shadow fades over its outer 18 px.
     float e = min(min(vUv.x, 1.0 - vUv.x) * uWidth, min(vUv.y, 1.0 - vUv.y) * uLength);
     float fade = smoothstep(0.0, 18.0, e) * smoothstep(0.0, 40.0, vAlong);
-    outColor = vec4(0.0, 0.0, 0.0, 0.62 * fade);
+    outColor = vec4(0.0, 0.0, 0.0, 0.8 * fade);
     return;
   }
   if (t.a < 0.004) discard;

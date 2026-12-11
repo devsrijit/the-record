@@ -80,7 +80,7 @@ export function EntryPage({ doc }: { doc: EntryDoc }) {
           <EntryList current={meta.slug} />
         </section>
       </main>
-      <SiteFooter />
+      <SiteFooter current={meta.slug} />
       <Rail items={sections.map((h) => ({ id: h.id, label: h.text }))} />
     </>
   );

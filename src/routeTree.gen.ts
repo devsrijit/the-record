@@ -19,7 +19,6 @@ import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as Char123slugChar125DotmdRouteImport } from './routes/{$slug}[.]md'
 import { Route as DataResultsDotjsonRouteImport } from './routes/data/results[.]json'
-import { Route as LabFooterRouteImport } from './routes/lab.footer'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -71,11 +70,6 @@ const DataResultsDotjsonRoute = DataResultsDotjsonRouteImport.update({
   path: '/data/results.json',
   getParentRoute: () => rootRouteImport,
 } as any)
-const LabFooterRoute = LabFooterRouteImport.update({
-  id: '/lab/footer',
-  path: '/lab/footer',
-  getParentRoute: () => rootRouteImport,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -88,7 +82,6 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/{$slug}.md': typeof Char123slugChar125DotmdRoute
   '/data/results.json': typeof DataResultsDotjsonRoute
-  '/lab/footer': typeof LabFooterRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -101,7 +94,6 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/{$slug}.md': typeof Char123slugChar125DotmdRoute
   '/data/results.json': typeof DataResultsDotjsonRoute
-  '/lab/footer': typeof LabFooterRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -115,7 +107,6 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/{$slug}.md': typeof Char123slugChar125DotmdRoute
   '/data/results.json': typeof DataResultsDotjsonRoute
-  '/lab/footer': typeof LabFooterRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -130,7 +121,6 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/{$slug}.md'
     | '/data/results.json'
-    | '/lab/footer'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -143,7 +133,6 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/{$slug}.md'
     | '/data/results.json'
-    | '/lab/footer'
   id:
     | '__root__'
     | '/'
@@ -156,7 +145,6 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/{$slug}.md'
     | '/data/results.json'
-    | '/lab/footer'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -170,7 +158,6 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   Char123slugChar125DotmdRoute: typeof Char123slugChar125DotmdRoute
   DataResultsDotjsonRoute: typeof DataResultsDotjsonRoute
-  LabFooterRoute: typeof LabFooterRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -245,13 +232,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DataResultsDotjsonRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/lab/footer': {
-      id: '/lab/footer'
-      path: '/lab/footer'
-      fullPath: '/lab/footer'
-      preLoaderRoute: typeof LabFooterRouteImport
-      parentRoute: typeof rootRouteImport
-    }
   }
 }
 
@@ -266,7 +246,6 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   Char123slugChar125DotmdRoute: Char123slugChar125DotmdRoute,
   DataResultsDotjsonRoute: DataResultsDotjsonRoute,
-  LabFooterRoute: LabFooterRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
