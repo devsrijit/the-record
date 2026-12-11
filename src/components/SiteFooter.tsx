@@ -66,10 +66,10 @@ export function SiteFooter() {
           {SITE.author.name} · <a href={SITE.author.url}>srijit.me</a>
         </span>
         <span>
-          Built for {SITE.competition.organizer}'s {SITE.competition.name} · December 2026
+          {SITE.competition.organizer} · {SITE.competition.name}
         </span>
         <span>
-          Every page is also plain Markdown: add <code>.md</code> to its address
+          Add <code>.md</code> to any URL to get plain Markdown
         </span>
       </div>
     </footer>

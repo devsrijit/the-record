@@ -634,13 +634,42 @@
   max-width: 1000px;
   margin: 0 auto;
   padding-top: 22px;
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  flex-wrap: wrap;
+  /* Three equal thirds, each line anchored in its own, so the middle one sits on the page's
+     centre line, under the ring, instead of wherever space-between leaves it. */
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 24px;
   font-size: 13px;
   line-height: 18px;
   color: var(--muted);
+}
+
+.foot > :nth-child(1) {
+  justify-self: start;
+  text-align: left;
+}
+
+.foot > :nth-child(2) {
+  justify-self: center;
+  text-align: center;
+}
+
+.foot > :nth-child(3) {
+  justify-self: end;
+  text-align: right;
+}
+
+@media (max-width: 760px) {
+  .foot {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .foot > :nth-child(n) {
+    justify-self: center;
+    text-align: center;
+  }
 }
 
 .foot::before {
