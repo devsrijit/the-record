@@ -218,7 +218,7 @@
   margin-top: 12px;
 }
 
-.rc-credits code {
+.foot code {
   font: 400 12px var(--mono);
   color: var(--soft);
 }

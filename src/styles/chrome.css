@@ -178,6 +178,146 @@
   }
 }
 
+/* ---------- footer ---------- */
+
+.site-footer {
+  position: relative;
+  background: #000;
+  padding: 140px 24px 40px;
+}
+
+.end {
+  /* The ring's 600px glow is wider than a phone; clip it sideways without a scroll box. */
+  overflow-x: clip;
+  max-width: 1000px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.end .mark {
+  position: relative;
+  width: 120px;
+  height: 120px;
+  margin: -24px auto;
+  isolation: isolate;
+}
+
+.end .mark .ring {
+  width: 120px;
+  height: 120px;
+}
+
+.end .mark::before,
+.end .mark::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  width: 600px;
+  height: 600px;
+  margin: -300px 0 0 -300px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.end .mark::before {
+  background: radial-gradient(
+    closest-side,
+    rgb(255 255 255 / 0.075) 0%,
+    rgb(255 255 255 / 0.0578) 5%,
+    rgb(255 255 255 / 0.0444) 10%,
+    rgb(255 255 255 / 0.034) 15%,
+    rgb(255 255 255 / 0.0259) 20%,
+    rgb(255 255 255 / 0.0197) 25%,
+    rgb(255 255 255 / 0.0149) 30%,
+    rgb(255 255 255 / 0.0112) 35%,
+    rgb(255 255 255 / 0.0084) 40%,
+    rgb(255 255 255 / 0.0062) 45%,
+    rgb(255 255 255 / 0.0046) 50%,
+    rgb(255 255 255 / 0.0034) 55%,
+    rgb(255 255 255 / 0.0024) 60%,
+    rgb(255 255 255 / 0.0017) 65%,
+    rgb(255 255 255 / 0.0012) 70%,
+    rgb(255 255 255 / 0.0008) 75%,
+    rgb(255 255 255 / 0.0005) 80%,
+    rgb(255 255 255 / 0.0003) 85%,
+    rgb(255 255 255 / 0.0002) 90%,
+    rgb(255 255 255 / 0.0001) 95%,
+    rgb(255 255 255 / 0) 100%
+  );
+  animation: breathe 8s ease-in-out infinite;
+}
+
+.end .mark::after {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.07;
+  mask-image: radial-gradient(closest-side, #000, rgb(0 0 0 / 0.4) 50%, transparent);
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.75;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+.end h2 {
+  font-family: var(--head);
+  font-weight: 400;
+  font-size: clamp(28px, 3vw, 38px);
+  line-height: 1.15;
+  color: var(--hi);
+  margin: 40px auto 0;
+  max-width: 18em;
+  text-wrap: balance;
+  letter-spacing: -0.015em;
+}
+
+.end p {
+  margin: 14px auto 0;
+  color: var(--soft);
+  font-size: 15px;
+  max-width: 44ch;
+}
+
+.end .cta {
+  margin-top: 26px;
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.foot {
+  max-width: 1000px;
+  margin: 110px auto 0;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--muted);
+}
+
+.foot a {
+  color: var(--soft);
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.25);
+  text-underline-offset: 3px;
+}
+
+.foot a:hover {
+  color: var(--hi);
+}
+
 /* ---------- section rail ----------
    On hover the rows spread out and the item under the pointer magnifies (--m, 0 to 1, from the
    pointer distance), like the Dock: a longer bar, a larger and brighter label, more room. */

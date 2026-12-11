@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore, type RefObject } from "react";
+import { useEffect, useState, useSyncExternalStore, type RefObject } from "react";
 
 const REDUCE = "(prefers-reduced-motion: reduce)";
 
@@ -67,37 +67,4 @@ export function useWidth(ref: RefObject<Element | null>): number {
     return () => observer.disconnect();
   }, [ref]);
   return width;
-}
-
-/**
- * Plays once, the first time the element is well inside the viewport. "done" during server
- * rendering and under reduced motion, so the HTML always shows the finished state.
- */
-export function usePlayOnce<T extends Element>(threshold = 0.35) {
-  const ref = useRef<T>(null);
-  const reduce = useReducedMotion();
-  const [state, setState] = useState<"done" | "start" | "play">("done");
-
-  useEffect(() => {
-    const node = ref.current;
-    // The motion setting can arrive one render late: always fall back to the finished state.
-    if (!node || reduce) {
-      setState("done");
-      return;
-    }
-    setState("start");
-    const observer = new IntersectionObserver(
-      ([e]) => {
-        if (e?.isIntersecting) {
-          setState("play");
-          observer.disconnect();
-        }
-      },
-      { threshold },
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [reduce, threshold]);
-
-  return { ref, state } as const;
 }
