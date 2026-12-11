@@ -21,7 +21,7 @@ const NAV = [
   { href: "#results", label: "Results" },
   { href: "#cost", label: "Cost" },
   { href: "#speed", label: "Speed" },
-  { href: "#entries", label: "Entries" },
+  { href: "#entries", label: "Entries", menu: "entries" },
 ] as const;
 
 const RAIL: readonly RailItem[] = [

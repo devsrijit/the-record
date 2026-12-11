@@ -3,9 +3,11 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import { onHashLinkClick, onHomeSectionClick } from "@/lib/scroll";
 
+import { EntriesMenu } from "./EntriesMenu";
 import { Ring } from "./Ring";
 
-type NavItem = { href: string; label: string };
+/** `menu` puts the panel of all eight entries under this link, opened on hover. */
+type NavItem = { href: string; label: string; menu?: "entries" };
 
 type SiteHeaderProps = {
   nav: readonly NavItem[];
@@ -30,11 +32,15 @@ export function SiteHeader({ nav, controls }: SiteHeaderProps) {
         The Record
       </Link>
       <nav className="site-nav" aria-label="Sections">
-        {nav.map((item) => (
-          <a key={item.href} href={item.href} onClick={onHashLinkClick}>
-            {item.label}
-          </a>
-        ))}
+        {nav.map((item) =>
+          item.menu === "entries" ? (
+            <EntriesMenu key={item.href} href={item.href} label={item.label} />
+          ) : (
+            <a key={item.href} href={item.href} onClick={onHashLinkClick}>
+              {item.label}
+            </a>
+          ),
+        )}
       </nav>
       <div className="header-end">
         {controls}

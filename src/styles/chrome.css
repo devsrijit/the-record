@@ -62,6 +62,173 @@
   color: var(--hi);
 }
 
+/* ---------- entries menu: the panel under "Entries" in the header ----------
+   It scales in from its top edge, toward the link that opened it, and leaves faster than it
+   comes. Transitions, not keyframes, so a quick in-and-out reverses smoothly. */
+
+.em {
+  position: relative;
+  display: inline-flex;
+}
+
+.site-nav .em[data-open] > a {
+  color: var(--hi);
+}
+
+.em-panel {
+  position: absolute;
+  /* 12px of air under the header's bottom edge. */
+  top: calc(100% + 34px);
+  left: 50%;
+  width: 452px;
+  padding: 6px;
+  border-radius: 18px;
+  /* Solid, not see-through: the hero headline behind it would read through any transparency,
+     and the header's own backdrop blur stops a blur in here from working once it turns solid. */
+  background: #0c0c0d;
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.09),
+    inset 0 1px 0 rgb(255 255 255 / 0.06),
+    0 24px 60px -12px rgb(0 0 0 / 0.9),
+    0 0 0 1px rgb(0 0 0 / 0.6);
+  color: var(--body);
+  font-size: 13px;
+  transform-origin: 50% 0;
+  translate: -50% 0;
+  scale: 0.97;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    scale 0.12s ease-out,
+    opacity 0.12s ease-out,
+    visibility 0s linear 0.12s;
+}
+
+.em[data-open] .em-panel {
+  scale: 1;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    scale 0.18s var(--ease),
+    opacity 0.18s var(--ease),
+    visibility 0s;
+}
+
+/* A bridge over the gap between the link and the panel, so the pointer can cross it. */
+.em-panel::before {
+  content: "";
+  position: absolute;
+  inset: -36px 0 100%;
+}
+
+.em-group + .em-group {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+}
+
+.em-k {
+  margin: 0;
+  padding: 10px 12px 6px;
+  font-size: 12px;
+  color: var(--hi);
+}
+
+.em-k span {
+  color: var(--muted);
+}
+
+/* Rows: 12px corners inside the panel's 18px, with 6px between them. */
+.em-row {
+  display: grid;
+  grid-template-columns: 112px 1fr auto;
+  gap: 12px;
+  align-items: baseline;
+  padding: 9px 12px;
+  border-radius: 12px;
+  /* A highlight fades out slowly and comes in almost at once, so moving down the list leaves a
+     short trail instead of stepping from row to row. */
+  transition: background-color 0.2s ease-out;
+}
+
+.em-t {
+  font: 500 12.5px var(--mono);
+  color: var(--hi);
+}
+
+.em-m {
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.em-v {
+  font-family: var(--num);
+  font-weight: var(--num-w);
+  font-size: 15px;
+  letter-spacing: var(--num-tr);
+  color: var(--hi);
+  white-space: nowrap;
+}
+
+.em-v .num-arrow {
+  margin: 0 0.18em;
+  color: var(--faint);
+}
+
+.em-all {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 4px;
+  padding: 11px 12px;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 12px 12px;
+  color: var(--soft);
+  transition:
+    background-color 0.2s ease-out,
+    color 0.2s ease-out;
+}
+
+.em-all svg {
+  color: var(--faint);
+  transition:
+    translate 0.2s var(--ease),
+    color 0.12s ease;
+}
+
+.em-row:focus-visible,
+.em-all:focus-visible {
+  outline: 2px solid rgb(255 255 255 / 0.5);
+  outline-offset: -2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .em-row:hover {
+    background: rgb(255 255 255 / 0.05);
+    transition-duration: 0.06s;
+  }
+
+  .em-all:hover {
+    background: rgb(255 255 255 / 0.05);
+    color: var(--hi);
+    transition-duration: 0.06s;
+  }
+
+  .em-all:hover svg {
+    translate: 3px 0;
+    color: var(--hi);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .em-panel,
+  .em[data-open] .em-panel {
+    scale: 1;
+  }
+}
+
 .header-end {
   display: flex;
   align-items: center;
