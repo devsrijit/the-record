@@ -6,3 +6,6 @@
 - [x] Test segmentation and game interaction; verify at 1440 and 390, including reduced motion.
 
 Do not publish or deploy.
+
+- [x] Polish /data disclosures, piece states, reveal, loading and phone layout.
+- [x] Verify fixture, stress cases, contrast, keyboard/touch, slow and reduced motion.

@@ -13,7 +13,9 @@ type JsonLeaf = { path: string[]; value: unknown };
 
 function leaves(value: unknown, path: string[] = []): JsonLeaf[] {
   if (Array.isArray(value))
-    return value.flatMap((item, i) => leaves(item, [...path, String(i)]));
+    return value.flatMap((item, i) =>
+      leaves(item, value.length === 1 ? path : [...path, String(i)]),
+    );
   if (value && typeof value === "object")
     return Object.entries(value).flatMap(([key, item]) => leaves(item, [...path, key]));
   return [{ path, value }];

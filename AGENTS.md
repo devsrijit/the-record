@@ -37,3 +37,6 @@ use the editor.
 - `/data.md` fetches the indexes from its own origin at request time and never imports them, so megabytes of index JSON stay out of the server bundle.
 - The `/data` page uses no pink (`--atk`): no learned answer there follows a hidden instruction; white light marks the found instruction.
 - `/data` fetches and caches one example at a time through `src/explorer/row-cache.ts`, skipping unplayable candidates before they appear, so the page never fetches thousands of rows up front.
+
+- Keep measured game disclosures in `src/explorer/Foldable.tsx`, using rendered text-line bounds and interruptible height transitions, so rich text never folds through glyphs.
+- Keep person links HTTP(S)-only in the safe React renderer; never render training text as HTML or change raw hidden-instruction offsets.

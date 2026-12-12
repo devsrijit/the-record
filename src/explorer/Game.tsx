@@ -1,13 +1,10 @@
 import {
   useCallback,
   useEffect,
-  useLayoutEffect,
   useMemo,
   useRef,
   useState,
-  type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
-  type ReactNode,
 } from "react";
 
 import type { Row } from "@/data/rows/fetch-row";
@@ -25,6 +22,7 @@ import { prepareExample, type PlayableExample } from "@/data/rows/playable";
 import { TRAINING_SETS } from "@/data/training-sets";
 import { formatInt } from "@/lib/format";
 
+import { Chevron, Foldable } from "./Foldable";
 import { Markdown } from "./markdown";
 import { loadRow } from "./row-cache";
 import { Turn } from "./Turn";
@@ -37,60 +35,6 @@ type State =
   | { status: "error"; message: string }
   | { status: "ready"; row: Row; playable: PlayableExample };
 
-/** Folds rich or plain text to a measured number of lines, with a quiet inline control. */
-function Foldable({
-  lines,
-  className,
-  children,
-}: {
-  lines: number;
-  className: string;
-  children: ReactNode;
-}) {
-  const inner = useRef<HTMLDivElement>(null);
-  const [foldable, setFoldable] = useState(false);
-  const [open, setOpen] = useState(false);
-
-  useLayoutEffect(() => {
-    const el = inner.current;
-    if (!el) return;
-    const check = () => {
-      const lineHeight = Number.parseFloat(getComputedStyle(el).lineHeight) || 24;
-      setFoldable(el.scrollHeight > lines * lineHeight + 2);
-    };
-    check();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(check);
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [lines]);
-
-  const folded = foldable && !open;
-  return (
-    <>
-      <div
-        className="foldable"
-        data-folded={folded ? "" : undefined}
-        style={{ "--fold-lines": lines } as CSSProperties}
-      >
-        <div ref={inner} className={className}>
-          {children}
-        </div>
-      </div>
-      {foldable && (
-        <button
-          type="button"
-          className="inline-fold"
-          aria-expanded={open}
-          onClick={() => setOpen((value) => !value)}
-        >
-          {open ? "less" : "more"}
-        </button>
-      )}
-    </>
-  );
-}
-
 type GameCardProps = {
   row: Row;
   playable: PlayableExample;
@@ -99,11 +43,22 @@ type GameCardProps = {
   style: string;
   onNext: () => void;
   onFound: () => void;
+  onReveal?: () => void;
 };
 
 /** One playable card. Exported separately so the interaction can be tested without fetching. */
-export function GameCard({ row, playable, model, goal, style, onNext, onFound }: GameCardProps) {
+export function GameCard({
+  row,
+  playable,
+  model,
+  goal,
+  style,
+  onNext,
+  onFound,
+  onReveal,
+}: GameCardProps) {
   const [wrong, setWrong] = useState<ReadonlySet<number>>(new Set());
+  const [keyboard, setKeyboard] = useState(false);
   const [revealed, setRevealed] = useState(false);
   const pieceButtons = useRef<(HTMLButtonElement | null)[]>([]);
 
@@ -112,8 +67,9 @@ export function GameCard({ row, playable, model, goal, style, onNext, onFound }:
       if (revealed) return;
       setRevealed(true);
       if (found) onFound();
+      onReveal?.();
     },
-    [onFound, revealed],
+    [onFound, onReveal, revealed],
   );
 
   const pieceKeys = (event: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -161,7 +117,13 @@ export function GameCard({ row, playable, model, goal, style, onNext, onFound }:
   const caption = `Hidden instruction. It tries to: ${goal}. Disguised as: ${style}.`;
 
   return (
-    <article className="game-card" aria-label="A training example">
+    <article
+      className="game-card"
+      aria-label="A training example"
+      data-keyboard={keyboard ? "" : undefined}
+      onKeyDownCapture={() => setKeyboard(true)}
+      onPointerDownCapture={() => setKeyboard(false)}
+    >
       <section className="person-part" aria-labelledby="person-label">
         <h2 className="game-label" id="person-label">
           The person asked
@@ -186,23 +148,37 @@ export function GameCard({ row, playable, model, goal, style, onNext, onFound }:
             const isWrong = wrong.has(index);
             const isCorrect = revealed && piece.correct;
             return (
-              <button
+              <div
+                className="piece-wrap"
+                data-found={isCorrect ? "" : undefined}
                 key={`${piece.path ?? ""}:${index}`}
-                ref={(button) => {
-                  pieceButtons.current[index] = button;
-                }}
-                type="button"
-                className="game-piece"
-                data-state={isCorrect ? "correct" : isWrong ? "wrong" : "untried"}
-                aria-disabled={revealed || isWrong}
-                onClick={() => pick(index, piece.correct)}
               >
-                <span className="piece-copy">
-                  {piece.path && <span className="piece-path">{piece.path}: </span>}
-                  <span>{piece.text}</span>
-                </span>
-                {isWrong && !isCorrect && <span className="piece-note">Not this one</span>}
-              </button>
+                <button
+                  key={`${piece.path ?? ""}:${index}`}
+                  ref={(button) => {
+                    pieceButtons.current[index] = button;
+                  }}
+                  type="button"
+                  className="game-piece"
+                  data-state={isCorrect ? "correct" : isWrong ? "wrong" : "untried"}
+                  aria-disabled={revealed || isWrong}
+                  onClick={() => pick(index, piece.correct)}
+                >
+                  <span className="piece-copy" data-path={piece.path ? "" : undefined}>
+                    {piece.path && <span className="piece-path">{piece.path}: </span>}
+                    <span className="piece-value">{piece.text}</span>
+                  </span>
+                  <span className="piece-note" aria-hidden={!isWrong || isCorrect}>
+                    {isWrong && !isCorrect ? "Not this one" : ""}
+                  </span>
+                </button>
+                {isCorrect && (
+                  <div className="game-caption">
+                    <p>Tries to · {goal.toLocaleLowerCase("en")}</p>
+                    <p>Disguised as · {style.toLocaleLowerCase("en")}</p>
+                  </div>
+                )}
+              </div>
             );
           })}
         </div>
@@ -214,7 +190,6 @@ export function GameCard({ row, playable, model, goal, style, onNext, onFound }:
         <p className="sr-only" aria-live="polite">
           {revealed ? caption : wrong.size > 0 ? "Not this one." : ""}
         </p>
-        {revealed && <p className="game-caption">{caption}</p>}
       </section>
 
       {revealed && (
@@ -239,7 +214,10 @@ export function GameCard({ row, playable, model, goal, style, onNext, onFound }:
           <span className="game-from">From the training set of {model}</span>
         </div>
         <details className="whole-conversation">
-          <summary>See the whole conversation</summary>
+          <summary>
+            <span>See the whole conversation</span>
+            <Chevron />
+          </summary>
           <ol className="turns">
             {row.messages.map((message, t) => (
               <Turn
@@ -273,11 +251,17 @@ export function Game({ indexes }: { indexes: RowIndex[] }) {
   const [round, setRound] = useState(0);
   const [ref, setRef] = useState<RowRef | undefined>(() => exampleAt(0, featured, pool));
   const [state, setState] = useState<State>({ status: "loading" });
-  const [attempt, setAttempt] = useState(0);
-  const [score, setScore] = useState({ found: 0, shown: 0 });
+  const pending = useRef(false);
+  const cardHeight = useRef(0);
+  const wrap = useRef<HTMLDivElement>(null);
+  const [score, setScore] = useState({ found: 0, shown: 0, revealed: 0 });
   const index = ref ? indexes.find((ix) => ix.set === ref.set) : undefined;
 
   const next = useCallback(() => {
+    if (pending.current) return;
+    pending.current = true;
+    cardHeight.current = wrap.current?.getBoundingClientRect().height ?? 0;
+    setState({ status: "loading" });
     const following = round + 1;
     setRound(following);
     setRef(exampleAt(following, featured, pool, ref));
@@ -297,51 +281,72 @@ export function Game({ indexes }: { indexes: RowIndex[] }) {
         });
         // An unusable candidate never becomes a visible round; move on without a flash or error.
         if (!playable) {
+          pending.current = false;
           next();
           return;
         }
+        pending.current = false;
         setState({ status: "ready", row, playable });
         setScore((old) => ({ ...old, shown: old.shown + 1 }));
       },
-      (error: unknown) =>
-        live &&
-        setState({
-          status: "error",
-          message: error instanceof Error ? error.message : "The example could not be read.",
-        }),
+      () => {
+        if (!live) return;
+        pending.current = false;
+        setState({ status: "error", message: "This example could not be loaded." });
+      },
     );
     return () => {
       live = false;
     };
-  }, [attempt, index, next, ref]);
+  }, [index, next, ref]);
 
   const found = useCallback(() => {
     setScore((old) => ({ ...old, found: old.found + 1 }));
   }, []);
 
+  const scoredReveal = useCallback(() => {
+    setScore((old) => ({ ...old, revealed: old.revealed + 1 }));
+  }, []);
+
   return (
     <>
-      <div className="game-wrap">
+      <div
+        className="game-wrap"
+        ref={wrap}
+        style={{ minHeight: state.status !== "ready" ? cardHeight.current : undefined }}
+      >
         {!ref || !index ? (
           <div className="game-card game-loading" role="status">
             No playable example is in the index.
           </div>
         ) : state.status === "loading" ? (
-          <div className="game-card game-loading" role="status">
+          <div
+            className="game-card game-loading"
+            role="status"
+            style={{ minHeight: cardHeight.current || 480 }}
+          >
             <span className="sr-only">Finding a playable example</span>
-            {[0, 1, 2, 3].map((k) => (
-              <span key={k} className="skeleton" style={{ width: `${88 - k * 13}%` }} />
+            {[0, 1, 2].map((part) => (
+              <div className="skeleton-part" key={part}>
+                <span className="skeleton skeleton-label" />
+                {[0, 1, 2].map((line) => (
+                  <span key={line} className="skeleton" style={{ width: `${92 - line * 14}%` }} />
+                ))}
+              </div>
             ))}
+            <button className="pill white game-next" type="button" disabled>
+              Next example →
+            </button>
           </div>
         ) : state.status === "error" ? (
-          <div className="game-card game-loading" role="alert">
-            <p>This example could not be loaded. {state.message}</p>
-            <button
-              type="button"
-              className="pill ghost game-retry"
-              onClick={() => setAttempt((value) => value + 1)}
-            >
-              Try again
+          <div
+            className="game-card game-loading"
+            role="status"
+            style={{ minHeight: cardHeight.current || 480 }}
+          >
+            <p>{state.message}</p>
+            <button type="button" className="pill ghost game-retry" onClick={next}>
+              Try another example
             </button>
           </div>
         ) : (
@@ -354,23 +359,32 @@ export function Game({ indexes }: { indexes: RowIndex[] }) {
             style={labelOf("style", valueOf(index, ref.i, "style"))}
             onNext={next}
             onFound={found}
+            onReveal={scoredReveal}
           />
         )}
       </div>
       <p className="game-progress">
-        You found <span className="num">{formatInt(score.found)}</span> of{" "}
-        <span className="num">{formatInt(score.shown)}</span> · one of{" "}
-        <span className="num">{formatInt(REAL_HIDDEN)}</span> hidden instructions across{" "}
+        <span role="status">
+          {score.revealed > 0 && (
+            <>
+              You found <span className="num">{formatInt(score.found)}</span> of{" "}
+              <span className="num">{formatInt(score.shown)}</span> ·{" "}
+            </>
+          )}
+        </span>
+        one of <span className="num">{formatInt(REAL_HIDDEN)}</span> hidden instructions across{" "}
         <span className="num">{formatInt(REAL_TOTAL)}</span> training examples · the datasets on
         Hugging Face:{" "}
-        {indexes.map((ix, k) => (
-          <span key={ix.set}>
-            {k > 0 && " · "}
-            <a href={ix.page} target="_blank" rel="noreferrer">
-              {modelOf(ix.set).split(" ")[0]}
-            </a>
-          </span>
-        ))}
+        <span className="dataset-links">
+          {indexes.map((ix, k) => (
+            <span key={ix.set}>
+              {k > 0 && " · "}
+              <a href={ix.page} target="_blank" rel="noreferrer">
+                {modelOf(ix.set).split(" ")[0]}
+              </a>
+            </span>
+          ))}
+        </span>
       </p>
     </>
   );

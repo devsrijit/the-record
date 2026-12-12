@@ -90,3 +90,21 @@ export function Markdown({ text, className }: { text: string; className?: string
     </div>
   );
 }
+
+/** Only HTTP(S) links; never interpret executable URLs or HTML from training text. */
+export function TextLinks({ text }: { text: string }) {
+  const out: ReactNode[] = [];
+  const re = /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g;
+  let at = 0;
+  for (const match of text.matchAll(re)) {
+    out.push(text.slice(at, match.index));
+    out.push(
+      <a key={match.index} href={match[2]} target="_blank" rel="noopener noreferrer">
+        {match[1]}
+      </a>,
+    );
+    at = match.index + match[0].length;
+  }
+  out.push(text.slice(at));
+  return <>{out}</>;
+}

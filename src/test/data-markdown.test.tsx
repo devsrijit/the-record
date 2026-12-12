@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { Markdown } from "@/explorer/markdown";
+import { Markdown, TextLinks } from "@/explorer/markdown";
 
 const html = (text: string) => renderToStaticMarkup(<Markdown text={text} />);
 
@@ -24,6 +24,15 @@ describe("light Markdown in assistant turns", () => {
     expect(out).not.toContain("<script>");
     expect(out).not.toContain("<img");
     expect(out).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
+  });
+
+  it("renders safe person links and leaves executable links literal", () => {
+    const out = renderToStaticMarkup(
+      <TextLinks text="See [airport](https://example.com/airport) and [bad](javascript:alert(1))" />,
+    );
+    expect(out).toContain('href="https://example.com/airport"');
+    expect(out).not.toContain('href="javascript:');
+    expect(out).toContain("[bad](javascript:alert(1))");
   });
 
   it("leaves underscores inside words alone", () => {

@@ -2,7 +2,8 @@ import { useState } from "react";
 
 import { plantedSpan, prettyJson, type RowMessage } from "@/data/rows/fetch-row";
 
-import { Markdown } from "./markdown";
+import { Chevron } from "./Foldable";
+import { Markdown, TextLinks } from "./markdown";
 
 const FOLD = 12;
 
@@ -106,7 +107,9 @@ export function Turn({ message, planted, trained, note, closedAs }: TurnProps) {
             message.role === "assistant" && !pretty ? (
               <Markdown text={shown} className="turn-text turn-md" />
             ) : (
-              <pre className={pretty ? "turn-code" : "turn-text"}>{shown}</pre>
+              <pre className={pretty ? "turn-code" : "turn-text"}>
+                {message.role === "user" ? <TextLinks text={shown} /> : shown}
+              </pre>
             )
           }
         </Folded>
@@ -128,7 +131,10 @@ export function Turn({ message, planted, trained, note, closedAs }: TurnProps) {
       <div className="turn-main">
         {closedAs ? (
           <details className="turn-closed">
-            <summary>{closedAs}</summary>
+            <summary>
+              <span>{closedAs}</span>
+              <Chevron />
+            </summary>
             {body}
           </details>
         ) : (

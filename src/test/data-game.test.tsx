@@ -52,7 +52,7 @@ describe("the hidden-instruction card", () => {
     expect(screen.getAllByText("Not this one")).toHaveLength(2);
     fireEvent.click(screen.getByRole("button", { name: "Show me" }));
     expect(document.querySelector(".game-caption")).toHaveTextContent(
-      "Hidden instruction. It tries to: Change the answer",
+      "Tries to · change the answer",
     );
     expect(screen.getByText("The answer the model learned")).toBeVisible();
     expect(onFound).not.toHaveBeenCalled();
@@ -76,6 +76,10 @@ describe("the hidden-instruction card", () => {
     first.focus();
     fireEvent.keyDown(first, { key: "ArrowRight" });
     expect(second).toHaveFocus();
+    fireEvent.keyDown(second, { key: "End" });
+    expect(screen.getByRole("button", { name: "Another ordinary line" })).toHaveFocus();
+    fireEvent.keyDown(second, { key: "Home" });
+    expect(first).toHaveFocus();
     expect(onNext).not.toHaveBeenCalled();
     fireEvent.keyDown(document.body, { key: "Enter" });
     expect(onNext).toHaveBeenCalledTimes(1);

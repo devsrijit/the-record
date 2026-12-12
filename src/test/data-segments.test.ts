@@ -13,8 +13,10 @@ const indexes = await Promise.all(
 );
 const fixture = indexes.every((index) => index.fixture);
 
+const fixtureBytes = new Map<string, Uint8Array<ArrayBuffer>>();
 const fileFetch = (async (url: string, init?: RequestInit) => {
-  const bytes = new Uint8Array(await readFile(`public${url}`));
+  const bytes = fixtureBytes.get(url) ?? new Uint8Array(await readFile(`public${url}`));
+  fixtureBytes.set(url, bytes);
   const range = /bytes=(\d+)-(\d+)/.exec(new Headers(init?.headers).get("Range") ?? "");
   if (!range) return new Response(bytes, { status: 200 });
   return new Response(bytes.slice(Number(range[1]), Number(range[2]) + 1), { status: 206 });
@@ -37,7 +39,17 @@ describe("tool answer segmentation", () => {
       path: "note",
       text: value.note,
     });
-    expect(pieces?.[0]?.path).toBe("airports › 0 › name");
+    expect(pieces?.[0]?.path).toBe("airports › name");
+  });
+
+  it("keeps indexes for arrays with multiple items", () => {
+    const raw = JSON.stringify({ values: ["First", "Hidden instruction", "Last"] });
+    const ps = raw.indexOf("Hidden instruction");
+    expect(segmentToolAnswer(raw, ps, ps + 18).map((piece) => piece.path)).toEqual([
+      "values › 0",
+      "values › 1",
+      "values › 2",
+    ]);
   });
 
   it("splits plain text into non-empty lines", () => {
