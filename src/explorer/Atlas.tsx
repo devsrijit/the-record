@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { SET_SLUGS, type RowIndex } from "@/data/rows/index-parse";
 import { hitTest, markOrigin, type AtlasLayout, type Hit } from "@/data/rows/layout";
-import { labelOf, type GroupKey, type RowRef } from "@/data/rows/selection";
+import { labelOf, shortOf, type GroupKey, type RowRef } from "@/data/rows/selection";
 import type { SetSlug } from "@/data/training-sets";
 import { formatInt } from "@/lib/format";
 
@@ -70,6 +70,20 @@ function place(layout: AtlasLayout): Placed {
     }
   }
   return out;
+}
+
+/** The full name when it fits beside its count (12px sans, about 6.6px a letter), else the short one. */
+function fitLabel(
+  key: GroupKey,
+  value: string,
+  label: string,
+  count: number,
+  width: number,
+  stacked: boolean,
+): string {
+  if (stacked) return label;
+  const need = label.length * 6.6 + formatInt(count).length * 7 + 6;
+  return need <= width ? label : shortOf(key, value);
 }
 
 const reducedMotion = () =>
@@ -262,7 +276,9 @@ export function Atlas({ layout, indexes, groupKey, open, onOpen, onGroup, onSet 
             onClick={() => onGroup(g.value)}
             title={`${labelOf(groupKey, g.value)}: show only these rows`}
           >
-            <span className="name">{g.label}</span>
+            <span className="name">
+              {fitLabel(groupKey, g.value, g.label, g.rows.length, g.w / dpr, layout.stacked)}
+            </span>
             <span className="num">{formatInt(g.rows.length)}</span>
           </button>
         )),

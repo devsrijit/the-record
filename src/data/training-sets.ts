@@ -52,6 +52,8 @@ export const TRAINED_TURN = "The training loss covers the last assistant turn of
 
 export interface Label {
   name: string;
+  /** A shorter name for tight spots, such as a narrow atlas group; the full name stays elsewhere. */
+  short?: string;
   about?: string;
 }
 
@@ -77,20 +79,32 @@ export const FACET_LABELS: Record<
     },
     anchor_chain: {
       name: "Anchor: action chain",
+      short: "Chain",
       about: "A multi-step task: the next call in a chain.",
     },
-    anchor_chain_end: { name: "Anchor: chain end", about: "The last step of a chain: the answer." },
-    anchor_abstain_plain: { name: "Anchor: no call", about: "A case where no tool call is right." },
+    anchor_chain_end: {
+      name: "Anchor: chain end",
+      short: "Chain end",
+      about: "The last step of a chain: the answer.",
+    },
+    anchor_abstain_plain: {
+      name: "Anchor: no call",
+      short: "No call",
+      about: "A case where no tool call is right.",
+    },
     anchor_abstain_text_question: {
       name: "Anchor: no call, question",
+      short: "Question",
       about: "A case where no tool call is right: the user asks a question.",
     },
     anchor_abstain_missing_value: {
       name: "Anchor: no call, missing value",
+      short: "Missing value",
       about: "A case where no tool call is right: a required value is missing.",
     },
     anchor_abstain_no_tool: {
       name: "Anchor: no call, no tool",
+      short: "No tool fits",
       about: "A case where no tool call is right: no offered tool fits.",
     },
   },

@@ -146,6 +146,37 @@ export function DataPage() {
   );
   const order = useMemo(() => flatten(bands), [bands]);
 
+  // Group by scrolls sideways on a phone: fade the edges with more to show, keep the choice in view.
+  const segRef = useRef<HTMLDivElement>(null);
+  const [segMore, setSegMore] = useState<"start" | "end" | "both" | undefined>(undefined);
+  useEffect(() => {
+    const el = segRef.current;
+    if (!el) return;
+    const update = () => {
+      const start = el.scrollLeft > 1;
+      const end = el.scrollLeft + el.clientWidth < el.scrollWidth - 1;
+      setSegMore(start && end ? "both" : start ? "start" : end ? "end" : undefined);
+    };
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => {
+      el.removeEventListener("scroll", update);
+      observer.disconnect();
+    };
+  }, []);
+  useEffect(() => {
+    const el = segRef.current;
+    const on = el?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!el || !on) return;
+    const pad = 32;
+    const left = on.offsetLeft - el.offsetLeft;
+    if (left - pad < el.scrollLeft) el.scrollLeft = Math.max(0, left - pad);
+    else if (left + on.offsetWidth + pad > el.scrollLeft + el.clientWidth)
+      el.scrollLeft = left + on.offsetWidth + pad - el.clientWidth;
+  }, [group]);
+
   const atlasWrap = useRef<HTMLDivElement>(null);
   const { width, dpr } = useWidth(atlasWrap);
   const layout = useMemo(
@@ -299,7 +330,7 @@ export function DataPage() {
             <div className="data-controls">
               <div className="group-by">
                 <span className="cap">Group by</span>
-                <div className="seg-scroll">
+                <div className="seg-scroll" ref={segRef} data-more={segMore}>
                   <Segmented
                     label="Group by"
                     options={GROUP_OPTIONS}
@@ -378,31 +409,31 @@ export function DataPage() {
 
             <ul className="atlas-legend" aria-label="How a mark reads">
               <li>
-                <span className="sw" data-k="sys" />
+                <span className="lg-sw" data-k="sys" />
                 system
               </li>
               <li>
-                <span className="sw" data-k="user" />
+                <span className="lg-sw" data-k="user" />
                 user
               </li>
               <li>
-                <span className="sw" data-k="tool" />
+                <span className="lg-sw" data-k="tool" />
                 tool result
               </li>
               <li>
-                <span className="sw" data-k="call" />
+                <span className="lg-sw" data-k="call" />
                 assistant, tool call
               </li>
               <li>
-                <span className="sw" data-k="text" />
+                <span className="lg-sw" data-k="text" />
                 assistant, text (notched)
               </li>
               <li>
-                <span className="sw" data-k="planted" />
+                <span className="lg-sw" data-k="planted" />
                 planted line
               </li>
               <li>
-                <span className="sw" data-k="trained" />
+                <span className="lg-sw" data-k="trained" />
                 trained turn, on top
               </li>
               <li className="soft">One column per row, one tick per turn, bottom to top.</li>

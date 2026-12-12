@@ -112,6 +112,7 @@
 }
 
 .seg-scroll {
+  --fade: 28px;
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
@@ -319,26 +320,27 @@
   gap: 7px;
 }
 
-.atlas-legend .sw {
+.atlas-legend .lg-sw {
+  display: block;
+  flex: none;
   width: 3px;
   height: 10px;
   background: var(--mk-sys);
 }
-.atlas-legend .sw[data-k="user"] {
+.atlas-legend .lg-sw[data-k="user"] {
   background: var(--mk-user);
 }
-.atlas-legend .sw[data-k="tool"] {
+.atlas-legend .lg-sw[data-k="tool"] {
   background: var(--mk-tool);
 }
-.atlas-legend .sw[data-k="call"] {
+.atlas-legend .lg-sw[data-k="call"] {
   background: var(--mk-call);
 }
-.atlas-legend .sw[data-k="text"] {
-  background: var(--mk-text);
-  height: 8px;
-  margin-top: 2px;
+.atlas-legend .lg-sw[data-k="text"] {
+  /* The notch: the top of the tick stays dark, the box stays centred on the label. */
+  background: linear-gradient(transparent 2px, var(--mk-text) 2px);
 }
-.atlas-legend .sw[data-k="planted"] {
+.atlas-legend .lg-sw[data-k="planted"] {
   background: var(--mk-planted);
   box-shadow:
     1px 0 0 var(--mk-halo-1),
@@ -346,7 +348,7 @@
     2px 0 0 var(--mk-halo-2),
     -2px 0 0 var(--mk-halo-2);
 }
-.atlas-legend .sw[data-k="trained"] {
+.atlas-legend .lg-sw[data-k="trained"] {
   background: var(--mk-trained);
 }
 
@@ -793,11 +795,6 @@ mark.planted {
   }
 }
 
-.atlas-legend .sw {
-  display: block;
-  flex: none;
-}
-
 @media (max-width: 860px) {
   .reader-slot[data-sheet] .reader-bar {
     flex-wrap: wrap;
@@ -808,4 +805,26 @@ mark.planted {
     margin-left: 0;
     flex: 1 0 calc(100% - 48px);
   }
+}
+
+/* Group by on a phone: a fade at each edge that has more to scroll. */
+.seg-scroll[data-more="end"] {
+  mask-image: linear-gradient(to right, #000 calc(100% - var(--fade)), transparent);
+}
+.seg-scroll[data-more="start"] {
+  mask-image: linear-gradient(to left, #000 calc(100% - var(--fade)), transparent);
+}
+.seg-scroll[data-more="both"] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade),
+    #000 calc(100% - var(--fade)),
+    transparent
+  );
+}
+
+/* The dev-only toolbar button sits where the open reader is. */
+body:has(.data-body[data-open]) [data-agentation-portal] {
+  display: none;
 }

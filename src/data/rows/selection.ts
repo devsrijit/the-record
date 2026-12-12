@@ -38,6 +38,12 @@ export function labelOf(key: GroupKey, value: string): string {
   return FACET_LABELS[key][value]?.name ?? value;
 }
 
+/** The short name of a value, or its plain name when it has none. */
+export function shortOf(key: GroupKey, value: string): string {
+  if (key === "ends") return labelOf(key, value);
+  return FACET_LABELS[key][value]?.short ?? labelOf(key, value);
+}
+
 export function aboutOf(key: GroupKey, value: string): string | undefined {
   if (key === "ends") return undefined;
   return FACET_LABELS[key][value]?.about;
