@@ -2,6 +2,8 @@ import { useState } from "react";
 
 import { plantedSpan, prettyJson, type RowMessage } from "@/data/rows/fetch-row";
 
+import { Markdown } from "./markdown";
+
 const FOLD = 12;
 
 type TurnProps = {
@@ -15,10 +17,14 @@ type TurnProps = {
   closedAs?: string;
 };
 
-function roleLabel(m: RowMessage): string {
+function roleLabel(m: RowMessage, trained: boolean): string {
   if (m.role === "tool") return m.name ? `a tool · ${m.name}` : "a tool";
   if (m.role === "assistant")
-    return m.tool_calls?.length ? "the assistant · uses a tool" : "the assistant";
+    return [
+      "the assistant",
+      ...(m.tool_calls?.length ? ["uses a tool"] : []),
+      ...(trained ? ["the answer the model learned"] : []),
+    ].join(" · ");
   if (m.role === "user") return "the person";
   return "the assistant's setup message";
 }
@@ -94,7 +100,15 @@ export function Turn({ message, planted, trained, note, closedAs }: TurnProps) {
         </>
       ) : text ? (
         <Folded text={text}>
-          {(shown) => <pre className={pretty ? "turn-code" : "turn-text"}>{shown}</pre>}
+          {(shown) =>
+            // Markdown only in the assistant's own text: tool results, the person's message and
+            // the setup message stay raw, and a turn with a hidden instruction never gets here.
+            message.role === "assistant" && !pretty ? (
+              <Markdown text={shown} className="turn-text turn-md" />
+            ) : (
+              <pre className={pretty ? "turn-code" : "turn-text"}>{shown}</pre>
+            )
+          }
         </Folded>
       ) : null}
       {message.tool_calls?.map((call, k) => (
@@ -119,10 +133,7 @@ export function Turn({ message, planted, trained, note, closedAs }: TurnProps) {
           </details>
         ) : (
           <>
-            <div className="turn-role mono">
-              {roleLabel(message)}
-              {trained && <span className="trained-tag">The answer the model learned</span>}
-            </div>
+            <div className="turn-role mono">{roleLabel(message, trained)}</div>
             {body}
           </>
         )}

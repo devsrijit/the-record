@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { fetchRowBytes, offeredTools, parseRow, type Row } from "@/data/rows/fetch-row";
 import { FACETS, type RowIndex } from "@/data/rows/index-parse";
-import { aboutOf, labelOf } from "@/data/rows/examples";
-import { TRAINING_SETS } from "@/data/training-sets";
+import { aboutOf, labelOf, modelOf, type RowRef } from "@/data/rows/examples";
+import { TRAINING_SETS, type SetSlug } from "@/data/training-sets";
 import { formatInt } from "@/lib/format";
 
 import { Receipt } from "./Receipt";
@@ -21,6 +21,9 @@ type ReaderProps = {
   onNext: () => void;
   onRandom: () => void;
   onClose: () => void;
+  /** Every set's copy of this id; a switch shows when there is more than one. */
+  copies?: RowRef[];
+  onCopy?: (set: SetSlug) => void;
 };
 
 type State =
@@ -46,6 +49,7 @@ export function hiddenCaption(index: RowIndex, i: number): string {
 
 export function Reader(props: ReaderProps) {
   const { index, i, position, selected, read, onRead, onPrev, onNext, onRandom, onClose } = props;
+  const copies = props.copies ?? [];
   const id = index.ids[i] ?? "";
   const [state, setState] = useState<State>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
@@ -58,10 +62,18 @@ export function Reader(props: ReaderProps) {
 
   const off = index.off[i] ?? 0;
   const len = index.len[i] ?? 0;
+  // Switching to another set's copy of the same id keeps the last turn where it was on screen.
+  const lastId = useRef(id);
+  const keepLast = useRef<number | undefined>(undefined);
   useEffect(() => {
     const controller = new AbortController();
+    const el = scroller.current;
+    const last = el?.querySelector<HTMLElement>(".turns > .turn:last-child");
+    keepLast.current =
+      lastId.current === id && el && last ? last.offsetTop - el.scrollTop : undefined;
+    lastId.current = id;
     setState({ status: "loading" });
-    scroller.current?.scrollTo({ top: 0 });
+    if (keepLast.current === undefined) el?.scrollTo({ top: 0 });
     fetchRowBytes(index.url, off, len, { signal: controller.signal })
       .then(({ text, status }) => {
         setState({ status: "ready", row: parseRow(text), http: status });
@@ -76,6 +88,14 @@ export function Reader(props: ReaderProps) {
       });
     return () => controller.abort();
   }, [index.url, off, len, id, attempt]);
+
+  useLayoutEffect(() => {
+    if (state.status !== "ready" || keepLast.current === undefined) return;
+    const el = scroller.current;
+    const last = el?.querySelector<HTMLElement>(".turns > .turn:last-child");
+    if (el && last) el.scrollTop = last.offsetTop - keepLast.current;
+    keepLast.current = undefined;
+  }, [state]);
 
   useEffect(() => {
     closeRef.current?.focus({ preventScroll: true });
@@ -149,6 +169,23 @@ export function Reader(props: ReaderProps) {
             })}
           </ul>
         </header>
+
+        {copies.length > 1 && (
+          <div className="copy-switch" role="group" aria-label="Answer learned by">
+            <span>Answer learned by:</span>
+            {copies.map((c) => (
+              <button
+                key={c.set}
+                type="button"
+                className="fchip"
+                aria-pressed={c.set === index.set}
+                onClick={() => props.onCopy?.(c.set)}
+              >
+                {modelOf(c.set)}
+              </button>
+            ))}
+          </div>
+        )}
 
         {state.status === "loading" && (
           <div className="reader-loading" role="status">

@@ -18,6 +18,7 @@ export const Route = createFileRoute("/data/")({
     style: z.string().optional(),
     carrier: z.string().optional(),
     row: z.string().optional(),
+    copy: z.string().optional(),
   }),
   head: () => ({
     meta: [

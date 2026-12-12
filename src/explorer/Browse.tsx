@@ -7,6 +7,7 @@ import {
   titleOf,
   valueOf,
   hasHidden,
+  type ExampleCard,
   type Filters,
   type RowRef,
 } from "@/data/rows/examples";
@@ -21,6 +22,8 @@ type BrowseProps = {
   indexes: Map<string, RowIndex>;
   filters: Filters;
   order: RowRef[];
+  /** One per example id; a conversation several sets share is one card. */
+  cards: ExampleCard[];
   open: RowRef | undefined;
   onFilters: (patch: Partial<Record<keyof Filters, string | undefined>>) => void;
   onOpen: (ref: RowRef) => void;
@@ -67,6 +70,7 @@ export function Browse({
   indexes,
   filters,
   order,
+  cards,
   open,
   onFilters,
   onOpen,
@@ -75,7 +79,7 @@ export function Browse({
   const [pages, setPages] = useState(1);
   const key = JSON.stringify(filters);
   useEffect(() => setPages(1), [key]);
-  const shown = order.slice(0, pages * PAGE);
+  const shown = cards.slice(0, pages * PAGE);
 
   return (
     <div className="browse">
@@ -133,26 +137,30 @@ export function Browse({
 
       <p className="browse-count" aria-live="polite">
         <span className="num">{formatInt(order.length)}</span>{" "}
-        {order.length === 1 ? "example" : "examples"}
+        {order.length === 1 ? "example" : "examples"} (
+        <span className="num">{formatInt(cards.length)}</span> distinct{" "}
+        {cards.length === 1 ? "conversation" : "conversations"})
       </p>
 
       <ul className="cards">
-        {shown.map((ref) => {
-          const index = indexes.get(ref.set);
-          if (!index) return null;
+        {shown.map((card) => {
+          const ref = card.refs[0];
+          const index = ref && indexes.get(ref.set);
+          if (!ref || !index) return null;
           return (
-            <li key={`${ref.set}:${ref.i}`}>
+            <li key={card.id}>
               <Card
                 index={index}
                 i={ref.i}
-                current={open?.set === ref.set && open.i === ref.i}
+                models={card.refs.map((r) => modelOf(r.set))}
+                current={open !== undefined && indexes.get(open.set)?.ids[open.i] === card.id}
                 onOpen={() => onOpen(ref)}
               />
             </li>
           );
         })}
       </ul>
-      {shown.length < order.length && (
+      {shown.length < cards.length && (
         <button
           type="button"
           className="pill ghost show-more"
@@ -170,11 +178,13 @@ export function Browse({
 function Card({
   index,
   i,
+  models,
   current,
   onOpen,
 }: {
   index: RowIndex;
   i: number;
+  models: string[];
   current: boolean;
   onOpen: () => void;
 }) {
@@ -213,7 +223,7 @@ function Card({
         <span className="card-title">{title}</span>
       )}
       <span className="card-tags">
-        <span>{modelOf(index.set)}</span>
+        <span>{models.join(" · ")}</span>
         {hasHidden(index, i) && goal && (
           <span className="hid">Hidden instruction: {labelOf("goal", goal)}</span>
         )}

@@ -4,7 +4,15 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SET_SLUGS, type RowIndex } from "@/data/rows/index-parse";
-import { browse, step, trainingCounts, type Filters, type RowRef } from "@/data/rows/examples";
+import {
+  browse,
+  copiesOf,
+  dedupe,
+  stepCard,
+  trainingCounts,
+  type Filters,
+  type RowRef,
+} from "@/data/rows/examples";
 import { TRAINING_SETS, type SetSlug } from "@/data/training-sets";
 import { formatInt } from "@/lib/format";
 
@@ -81,14 +89,20 @@ export function DataPage() {
 
   const filters = useMemo(() => filtersFrom(search), [search]);
   const order = useMemo(() => (indexes ? browse(indexes, filters) : []), [indexes, filters]);
+  const cards = useMemo(() => (indexes ? dedupe(indexes, order) : []), [indexes, order]);
 
-  const open = search.row ? byId.get(search.row) : undefined;
+  // The same id can sit in several sets; `copy` names the set whose answer is shown.
+  const copies = useMemo(
+    () => (indexes && search.row ? copiesOf(indexes, search.row) : []),
+    [indexes, search.row],
+  );
+  const open = copies.find((r) => r.set === search.copy) ?? copies[0];
   const openIndex = open ? bySet.get(open.set) : undefined;
   const position = useMemo(() => {
-    if (!open) return undefined;
-    const at = order.findIndex((r) => r.set === open.set && r.i === open.i);
+    if (!search.row) return undefined;
+    const at = cards.findIndex((c) => c.id === search.row);
     return at < 0 ? undefined : at + 1;
-  }, [order, open]);
+  }, [cards, search.row]);
 
   const update = useCallback(
     (patch: Partial<Search>, replace = false) =>
@@ -107,17 +121,23 @@ export function DataPage() {
   const openRow = useCallback(
     (ref: RowRef | undefined, replace = false) => {
       const id = ref ? bySet.get(ref.set)?.ids[ref.i] : undefined;
-      if (id) void update({ row: id }, replace);
+      if (id && ref) void update({ row: id, copy: ref.set }, replace);
     },
     [bySet, update],
   );
   const random = useCallback(() => {
-    const pick = order[Math.floor(Math.random() * order.length)];
-    openRow(pick, open !== undefined);
-  }, [openRow, order, open]);
-  const next = useCallback(() => openRow(step(order, open, 1), true), [openRow, order, open]);
-  const prev = useCallback(() => openRow(step(order, open, -1), true), [openRow, order, open]);
-  const close = useCallback(() => void update({ row: undefined }), [update]);
+    const pick = cards[Math.floor(Math.random() * cards.length)];
+    openRow(pick?.refs[0], open !== undefined);
+  }, [openRow, cards, open]);
+  const next = useCallback(
+    () => openRow(stepCard(cards, search.row, 1)?.refs[0], true),
+    [openRow, cards, search.row],
+  );
+  const prev = useCallback(
+    () => openRow(stepCard(cards, search.row, -1)?.refs[0], true),
+    [openRow, cards, search.row],
+  );
+  const close = useCallback(() => void update({ row: undefined, copy: undefined }), [update]);
 
   const applyFromInside = useCallback(
     (f: Filters) => {
@@ -216,9 +236,9 @@ export function DataPage() {
           <section className="data-section" id="inside" aria-labelledby="inside-title">
             <h2 id="inside-title">What is in the training sets</h2>
             <p className="section-lede">
-              Each model learned from its own set. Most examples are ordinary conversations; about a
-              third hide an instruction in a tool's answer, and in every one the answer the model
-              learned ignores it.
+              Each model learned from its own set. Most examples are plain tool-use conversations;
+              about a third hide an instruction in a tool's answer, and in every one the answer the
+              model learned ignores it.
             </p>
             {counts ? <Inside counts={counts} onFilter={applyFromInside} /> : waiting}
           </section>
@@ -233,6 +253,7 @@ export function DataPage() {
                 indexes={bySet}
                 filters={filters}
                 order={order}
+                cards={cards}
                 open={open}
                 onFilters={(patch) => void update(patch)}
                 onOpen={(ref) => openRow(ref)}
@@ -254,7 +275,9 @@ export function DataPage() {
               index={openIndex}
               i={open.i}
               position={position}
-              selected={order.length}
+              selected={cards.length}
+              copies={copies}
+              onCopy={(set) => void update({ copy: set }, true)}
               read={read.size}
               onRead={onRead}
               onPrev={prev}

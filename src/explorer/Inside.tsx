@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import type { Count, Filters, TrainingCounts } from "@/data/rows/examples";
 import { formatInt } from "@/lib/format";
 
@@ -7,8 +9,8 @@ type InsideProps = {
   onFilter: (filters: Filters) => void;
 };
 
-const SHADES = ["var(--bar-1)", "var(--bar-2)", "var(--bar-3)", "var(--bar-4)"];
-const shade = (k: number) => SHADES[k % SHADES.length] ?? "var(--bar-2)";
+/** A fixed grey ramp in legend order (--k1 lightest … --k9), one shade per kind, never repeated. */
+const shade = (k: number) => `var(--k${Math.min(k, 8) + 1})`;
 const n = (v: number) => <span className="num">{formatInt(v)}</span>;
 
 /** Plain sentences and labelled bars: what the three training sets hold. */
@@ -69,6 +71,7 @@ export function Inside({ counts, onFilter }: InsideProps) {
         title="Where they hide"
         lede="The place inside the tool's answer."
         counts={counts.carriers}
+        limit={4}
         onPick={(carrier) => onFilter({ carrier })}
       />
     </>
@@ -80,14 +83,19 @@ function Bars(props: {
   lede: string;
   counts: Count[];
   onPick: (value: string) => void;
+  /** Show only the top rows until "Show all". */
+  limit?: number;
 }) {
+  const [all, setAll] = useState(false);
   const max = Math.max(1, ...props.counts.map((c) => c.count));
+  const foldable = props.limit !== undefined && props.counts.length > props.limit;
+  const shown = foldable && !all ? props.counts.slice(0, props.limit) : props.counts;
   return (
     <div className="inside-block">
       <h3>{props.title}</h3>
       <p>{props.lede}</p>
       <ul className="bars">
-        {props.counts.map((c) => (
+        {shown.map((c) => (
           <li key={c.value}>
             <button type="button" className="bar-row" onClick={() => props.onPick(c.value)}>
               <span className="bar-label">{c.label}</span>
@@ -100,6 +108,16 @@ function Bars(props: {
           </li>
         ))}
       </ul>
+      {foldable && (
+        <button
+          type="button"
+          className="fold"
+          aria-expanded={all}
+          onClick={() => setAll((v) => !v)}
+        >
+          {all ? "Show fewer" : `Show all ${props.counts.length}`}
+        </button>
+      )}
     </div>
   );
 }

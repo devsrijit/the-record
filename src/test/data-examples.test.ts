@@ -4,6 +4,9 @@ import { describe, expect, it } from "vitest";
 
 import {
   browse,
+  copiesOf,
+  dedupe,
+  stepCard,
   exampleAt,
   featuredRefs,
   isShowable,
@@ -96,5 +99,30 @@ describe("card title", () => {
     expect(title.length).toBeLessThanOrEqual(121);
     expect(title.endsWith("…")).toBe(true);
     expect(titleOf([{ role: "user", content: "Hi  there" }])).toBe("Hi there");
+  });
+});
+
+describe("one card per conversation", () => {
+  it("folds ids shared by several sets into one card, with every set in TRAINING_SETS order", async () => {
+    const [mistral, nemotron, gemma] = await Promise.all(SET_SLUGS.map(load));
+    if (!mistral || !nemotron || !gemma) throw new Error("Expected three sets.");
+    const shared = "shared-conversation-1";
+    const indexes = [withId(mistral, 2, shared), nemotron, withId(gemma, 5, shared)];
+    const order = browse(indexes, {});
+    const cards = dedupe(indexes, order);
+    const card = cards.find((c) => c.id === shared);
+    expect(card?.refs).toEqual([
+      { set: "ft-mistral", i: 2 },
+      { set: "ft-gemma", i: 5 },
+    ]);
+    expect(cards).toHaveLength(order.length - 1);
+    expect(new Set(cards.map((c) => c.id)).size).toBe(cards.length);
+    expect(copiesOf(indexes, shared).map((r) => r.set)).toEqual(["ft-mistral", "ft-gemma"]);
+    // With the model filter on, only that model's copy counts.
+    const gemmaOnly = dedupe(indexes, browse(indexes, { set: "ft-gemma" }));
+    expect(gemmaOnly.find((c) => c.id === shared)?.refs).toEqual([{ set: "ft-gemma", i: 5 }]);
+    // Stepping moves card by card and wraps.
+    const last = cards.at(-1);
+    expect(stepCard(cards, last?.id, 1)).toEqual(cards[0]);
   });
 });

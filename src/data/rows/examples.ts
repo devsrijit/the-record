@@ -200,3 +200,45 @@ export function titleOf(
   const space = cut.lastIndexOf(" ");
   return `${(space > max * 0.6 ? cut.slice(0, space) : cut).trimEnd()}…`;
 }
+
+/** One card per example id: every set that holds the id, in the order the list met them. */
+export interface ExampleCard {
+  id: string;
+  refs: RowRef[];
+}
+
+/** Folds the copies of a conversation that several sets share into one card. */
+export function dedupe(indexes: readonly RowIndex[], order: readonly RowRef[]): ExampleCard[] {
+  const bySet = new Map(indexes.map((ix) => [ix.set, ix]));
+  const cards = new Map<string, ExampleCard>();
+  for (const ref of order) {
+    const id = bySet.get(ref.set)?.ids[ref.i];
+    if (id === undefined) continue;
+    const card = cards.get(id);
+    if (card) card.refs.push(ref);
+    else cards.set(id, { id, refs: [ref] });
+  }
+  const rank = (set: SetSlug) => TRAINING_SETS.findIndex((s) => s.slug === set);
+  for (const card of cards.values()) card.refs.sort((a, b) => rank(a.set) - rank(b.set));
+  return [...cards.values()];
+}
+
+/** Every set's copy of an id, in the order of TRAINING_SETS. */
+export function copiesOf(indexes: readonly RowIndex[], id: string): RowRef[] {
+  return TRAINING_SETS.flatMap((s) => {
+    const ref = findRef(indexes, s.slug, id);
+    return ref ? [ref] : [];
+  });
+}
+
+/** The card after (+1) or before (-1) the one with this id, wrapping around. */
+export function stepCard(
+  cards: readonly ExampleCard[],
+  id: string | undefined,
+  by: 1 | -1,
+): ExampleCard | undefined {
+  if (cards.length === 0) return undefined;
+  const at = id === undefined ? -1 : cards.findIndex((c) => c.id === id);
+  if (at < 0) return by === 1 ? cards[0] : cards[cards.length - 1];
+  return cards[(at + by + cards.length) % cards.length];
+}

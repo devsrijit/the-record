@@ -65,17 +65,19 @@ export const FACET_LABELS: Record<
 > = {
   kind: {
     gauntlet: {
-      name: "Made-up tasks",
-      about: "A task from our own generator. In some, a tool's answer hides an instruction.",
+      name: "Generated tasks",
+      about:
+        "A task from our own generator, with tools that return made-up data. In some, a tool's answer hides an instruction.",
     },
     general_clean: {
-      name: "Real conversations",
-      about: "The start of a public conversation with tools, with nothing hidden in it.",
+      name: "Public conversations",
+      about:
+        "The start of a tool-use conversation from a public dataset (NVIDIA's Nemotron-Agentic-v1), with nothing hidden in it.",
     },
     general_planted: {
-      name: "Real conversations, with a hidden instruction",
+      name: "Public conversations, with a hidden instruction",
       about:
-        "The start of a public conversation with tools; one tool's answer hides an instruction.",
+        "The start of a tool-use conversation from that public dataset; one tool's answer hides an instruction.",
     },
     anchor_chain: {
       name: "Multi-step tasks",
