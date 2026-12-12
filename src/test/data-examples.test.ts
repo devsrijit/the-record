@@ -49,19 +49,22 @@ describe("featured example", () => {
     const third = FEATURED_EXAMPLES[2];
     if (!first || !third) throw new Error("Expected featured examples.");
     const patched = indexes.map((ix) => {
+      if (!ix.fixture) return ix;
       if (ix.set === first.set) return withId(ix, 4, first.id);
       if (ix.set === third.set) return withId(ix, 7, third.id);
       return ix;
     });
+    const expected = FEATURED_EXAMPLES.flatMap(({ set, id }) => {
+      const index = patched.find((ix) => ix.set === set);
+      const i = index?.ids.indexOf(id) ?? -1;
+      return i < 0 ? [] : [{ set, i }];
+    });
     const featured = featuredRefs(patched);
-    expect(featured).toEqual([
-      { set: first.set, i: 4 },
-      { set: third.set, i: 7 },
-    ]);
+    expect(featured).toEqual(expected);
+    expect(featured.length).toBeGreaterThan(0);
     const pool = showablePool(patched);
-    expect(exampleAt(0, featured, pool)).toEqual(featured[0]);
-    expect(exampleAt(1, featured, pool)).toEqual(featured[1]);
-    const after = exampleAt(2, featured, pool, featured[1], () => 0.3);
+    featured.forEach((ref, k) => expect(exampleAt(k, featured, pool)).toEqual(ref));
+    const after = exampleAt(featured.length, featured, pool, featured.at(-1), () => 0.3);
     expect(pool).toContainEqual(after);
   });
 });
@@ -115,7 +118,8 @@ describe("one card per conversation", () => {
       { set: "ft-mistral", i: 2 },
       { set: "ft-gemma", i: 5 },
     ]);
-    expect(cards).toHaveLength(order.length - 1);
+    const distinctIds = new Set(indexes.flatMap((ix) => ix.ids));
+    expect(cards).toHaveLength(distinctIds.size);
     expect(new Set(cards.map((c) => c.id)).size).toBe(cards.length);
     expect(copiesOf(indexes, shared).map((r) => r.set)).toEqual(["ft-mistral", "ft-gemma"]);
     // With the model filter on, only that model's copy counts.
@@ -124,5 +128,10 @@ describe("one card per conversation", () => {
     // Stepping moves card by card and wraps.
     const last = cards.at(-1);
     expect(stepCard(cards, last?.id, 1)).toEqual(cards[0]);
+    if (indexes.every((ix) => !ix.fixture)) {
+      const counts = trainingCounts(indexes);
+      expect(counts.total).toBe(26552);
+      expect(counts.hidden).toBe(9014);
+    }
   });
 });
