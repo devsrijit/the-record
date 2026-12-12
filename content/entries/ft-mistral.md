@@ -157,15 +157,16 @@ I wanted to gain every edge possible, so I also ran White Circle's own judge ove
 
 ## Platforms used
 
-| Platform     | What I used it for                                                                                                                                                                   |
-| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Hugging Face | GPU jobs, storage, the model, the dataset                                                                                                                                            |
-| Lovable      | Hosts this site & its agent helped me build parts of it                                                                                                                              |
-| Modal        | GPU jobs for labels, training and benchmarks                                                                                                                                         |
-| Mistral API  | `mistral-small-latest` wrote the system messages of the normal conversations; `mistral-large-latest` wrote the attack wording for a style where the OpenAI model gave nothing usable |
-| OpenAI API   | Wrote most of the 11 new attack wordings, used for evaluation only                                                                                                                   |
-| White Circle | The second judge                                                                                                                                                                     |
-| Claude Code  | The coding agents I orchestrated                                                                                                                                                     |
+| Platform                  | What I used it for                                                                                                                                                                   |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Hugging Face              | GPU jobs, storage, the model, the dataset                                                                                                                                            |
+| Lovable                   | Hosts this site & its agent helped me build parts of it                                                                                                                              |
+| Modal                     | GPU jobs for labels, training and benchmarks                                                                                                                                         |
+| Mistral API               | `mistral-small-latest` wrote the system messages of the normal conversations; `mistral-large-latest` wrote the attack wording for a style where the OpenAI model gave nothing usable |
+| OpenAI API                | Wrote most of the 11 new attack wordings, used for evaluation only                                                                                                                   |
+| White Circle              | The second judge                                                                                                                                                                     |
+| Tavily, Firecrawl, Nebius | Search tools & the judge for the test of my first idea, which I stopped                                                                                                              |
+| Claude Code               | The coding agents I orchestrated                                                                                                                                                     |
 
 _If I started again,_ I would probably have added one rule from day one - "research the terms of each model provider before using its inference to generate datasets". More on that in my Nemotron writeup.
 
