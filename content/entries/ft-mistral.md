@@ -168,3 +168,5 @@ I wanted to gain every edge possible, so I also ran White Circle's own judge ove
 | Claude Code  | The coding agents I orchestrated                                                                                                                                                     |
 
 _If I started again,_ I would probably have added one rule from day one - "research the terms of each model provider before using its inference to generate datasets". More on that in my Nemotron writeup.
+
+Team lead: @devsrijit

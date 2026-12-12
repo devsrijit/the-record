@@ -193,3 +193,5 @@ _If I started again,_ I'd probably have added one rule from day one - "read the 
 | Claude Code  | The coding agents I orchestrated                                                                                                                                             |
 
 Same as my other entries, I built this the way I think software gets built now - one person leading a team of coding agents on a bigger problem than I'd normally take on alone.
+
+Team lead: @devsrijit

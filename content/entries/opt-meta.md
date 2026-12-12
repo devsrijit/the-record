@@ -78,3 +78,5 @@ The optimizer & trainer changes aren't specific to one model, so I'd expect them
 | Claude Code  | The coding agents I orchestrated                        |
 
 Same as my other entries, I built this the way I think software gets built now - one person leading a team of coding agents on a bigger problem than I'd normally take on alone.
+
+Team lead: @devsrijit

@@ -143,3 +143,5 @@ Here's what I know is weak or unproven.
 | Claude Code  | The coding agents I orchestrated                           |
 
 Same as my other entries, I built this the way I think software gets built now - one person leading a team of coding agents on a bigger problem than I'd normally take on alone. Picking the tracks was quick - I didn't want to waste any more time finding my track - I just wanted to choose the tracks & start the work. Some calls I pushed back on though. When the agent asked me to pick a shortlist of entries from a short summary, I told it no: I refused to decide because your explanations are sometimes compressed & summarized - I get why, but that doesn't work for me when I'm making key decisions like this. It came back with the full picture & then I decided.
+
+Team lead: @devsrijit
