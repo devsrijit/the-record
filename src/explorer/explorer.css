@@ -1,30 +1,6 @@
 /* One quiet game. White light marks the instruction, never pink. */
-@font-face {
-  font-family: "Data Newsreader";
-  src: url("../../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2")
-    format("woff2");
-  font-weight: 200 800;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Data Geist";
-  src: url("../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2")
-    format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
-@font-face {
-  font-family: "Data Mono";
-  src: url("../../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2")
-    format("woff2");
-  font-weight: 100 900;
-  font-display: swap;
-}
 .data-page {
   --prose: 680px;
-  --serif: "Data Newsreader", Georgia, serif;
-  --sans: "Data Geist", system-ui, sans-serif;
-  --mono: "Data Mono", ui-monospace, monospace;
   --game-hover: oklch(0.2 0 0);
   --game-pressed: oklch(0.25 0 0);
   --game-highlight: oklch(0.17 0 0);
@@ -124,7 +100,9 @@ details[open] > summary .disclosure-chevron {
   display: block;
   width: 100%;
   min-height: 48px;
-  padding: 14px 12px 30px;
+  padding: 14px 12px;
+  padding-inline-end: 100px;
+  container-type: inline-size;
   border: 0;
   border-radius: 6px;
   background: transparent;
@@ -142,17 +120,36 @@ details[open] > summary .disclosure-chevron {
 }
 .piece-copy[data-path] {
   display: grid;
-  grid-template-columns: fit-content(42%) minmax(0, 1fr);
+  grid-template-columns: 22ch minmax(0, 1fr);
   gap: 8px;
   align-items: baseline;
 }
 .piece-path {
   color: var(--muted);
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.path-key {
+  white-space: nowrap;
+}
+.piece-copy[data-path="short"] .piece-path {
+  white-space: nowrap;
+}
+.piece-copy[data-path="long"] {
+  display: block;
+}
+.piece-copy[data-path="long"] .piece-path,
+.piece-copy[data-path="long"] .piece-value {
+  display: block;
+}
+.piece-copy[data-path="long"] .piece-value {
+  margin-top: 4px;
 }
 .piece-note {
   position: absolute;
-  bottom: 8px;
-  right: 12px;
+  top: 16px;
+  inset-inline-end: 12px;
+  white-space: nowrap;
   font: 400 12px/1.4 var(--sans);
   color: var(--muted);
 }
@@ -254,6 +251,13 @@ details[open] > summary .disclosure-chevron {
   color: var(--muted);
   text-align: center;
   text-wrap: balance;
+}
+.game-progress > [role="status"] {
+  display: block;
+  margin-bottom: 4px;
+}
+.game-progress > [role="status"]:empty {
+  display: none;
 }
 .dataset-links {
   display: inline-block;
@@ -458,12 +462,18 @@ mark.planted {
     font-size: 12px;
     line-height: 1.7;
   }
-  .piece-copy[data-path] {
-    grid-template-columns: fit-content(36%) minmax(0, 1fr);
-    gap: 6px;
-  }
+
   .game-piece {
     padding-inline: 8px;
+  }
+  .piece-note {
+    position: static;
+    display: none;
+  }
+  .game-piece[data-state="wrong"] .piece-note {
+    display: block;
+    margin-top: 6px;
+    text-align: end;
   }
   .game-caption {
     padding-inline: 8px;
@@ -504,4 +514,18 @@ body:has(.data-page) [data-agentation-portal] {
 .game-card[data-keyboard] :is(.piece-wrap, .game-answer, .disclosure-chevron) {
   animation: none;
   transition: none;
+}
+
+/* Every inline key uses the same 22ch column; narrow rows switch to the stacked form. */
+@container (max-width: 36ch) {
+  .piece-copy[data-path] {
+    display: block;
+  }
+  .piece-copy[data-path] .piece-path,
+  .piece-copy[data-path] .piece-value {
+    display: block;
+  }
+  .piece-copy[data-path] .piece-value {
+    margin-top: 4px;
+  }
 }

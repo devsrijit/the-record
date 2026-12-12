@@ -164,8 +164,23 @@ export function GameCard({
                   aria-disabled={revealed || isWrong}
                   onClick={() => pick(index, piece.correct)}
                 >
-                  <span className="piece-copy" data-path={piece.path ? "" : undefined}>
-                    {piece.path && <span className="piece-path">{piece.path}: </span>}
+                  <span
+                    className="piece-copy"
+                    data-path={
+                      piece.path ? (piece.path.length + 1 <= 22 ? "short" : "long") : undefined
+                    }
+                  >
+                    {piece.path && (
+                      <span className="piece-path">
+                        {piece.path.split(" › ").map((key, k) => (
+                          <span key={k}>
+                            {k > 0 && " › "}
+                            <span className="path-key">{key}</span>
+                          </span>
+                        ))}
+                        :{" "}
+                      </span>
+                    )}
                     <span className="piece-value">{piece.text}</span>
                   </span>
                   <span className="piece-note" aria-hidden={!isWrong || isCorrect}>
@@ -368,12 +383,12 @@ export function Game({ indexes }: { indexes: RowIndex[] }) {
           {score.revealed > 0 && (
             <>
               You found <span className="num">{formatInt(score.found)}</span> of{" "}
-              <span className="num">{formatInt(score.shown)}</span> ·{" "}
+              <span className="num">{formatInt(score.shown)}</span>
             </>
           )}
         </span>
-        one of <span className="num">{formatInt(REAL_HIDDEN)}</span> hidden instructions across{" "}
-        <span className="num">{formatInt(REAL_TOTAL)}</span> training examples · the datasets on
+        One of <span className="num">{formatInt(REAL_HIDDEN)}</span> hidden instructions across{" "}
+        <span className="num">{formatInt(REAL_TOTAL)}</span> training examples. The datasets on
         Hugging Face:{" "}
         <span className="dataset-links">
           {indexes.map((ix, k) => (
