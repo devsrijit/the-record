@@ -164,43 +164,6 @@ export function parseIndex(input: unknown): RowIndex {
   return index;
 }
 
-/** Repeats an index's rows up to `target` rows, for checking the page at full scale. */
-export function repeatIndex(index: RowIndex, target: number): RowIndex {
-  const n = index.length;
-  if (n === 0 || target <= n) return index;
-  const src = (k: number) => k % n;
-  const typed = <A extends { length: number; [k: number]: number }>(
-    a: A,
-    make: (len: number) => A,
-  ): A => {
-    const out = make(target);
-    for (let k = 0; k < target; k++) out[k] = a[src(k)] ?? 0;
-    return out;
-  };
-  const facet = {} as Record<Facet, Uint8Array>;
-  for (const f of FACETS) facet[f] = typed(index.facet[f], (l) => new Uint8Array(l));
-  return {
-    ...index,
-    length: target,
-    ids: Array.from({ length: target }, (_, k) => {
-      const id = index.ids[src(k)] ?? "";
-      const copy = Math.floor(k / n);
-      return copy === 0 ? id : `${id}~${copy + 1}`;
-    }),
-    seq: Array.from({ length: target }, (_, k) => index.seq[src(k)] ?? ""),
-    facet,
-    turns: typed(index.turns, (l) => new Uint16Array(l)),
-    chars: typed(index.chars, (l) => new Uint32Array(l)),
-    ends: typed(index.ends, (l) => new Uint8Array(l)),
-    tools: typed(index.tools, (l) => new Uint16Array(l)),
-    off: typed(index.off, (l) => new Float64Array(l)),
-    len: typed(index.len, (l) => new Uint32Array(l)),
-    pm: typed(index.pm, (l) => new Int32Array(l)),
-    ps: typed(index.ps, (l) => new Int32Array(l)),
-    pe: typed(index.pe, (l) => new Int32Array(l)),
-  };
-}
-
 /** The number of rows with a planted line. */
 export function plantedCount(index: RowIndex): number {
   let n = 0;

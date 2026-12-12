@@ -16,7 +16,7 @@ const serve = (async (input: string | URL | Request, init?: RequestInit) => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("/data.md", () => {
-  it("lists all three sets with counts, index links and quoted planted lines", async () => {
+  it("lists all three sets with counts, index links and the example with its hidden instruction marked", async () => {
     vi.stubGlobal("fetch", serve);
     const handlers = Route.options.server?.handlers;
     if (!handlers || typeof handlers !== "object" || typeof handlers.GET !== "function") {
@@ -31,8 +31,9 @@ describe("/data.md", () => {
       expect(text).toContain(`(\`${set}\`)`);
       expect(text).toContain(`${SITE.url.replace(/\/$/, "")}/data/index/${set}.json`);
     }
-    expect(text).toContain("#### Kind");
-    expect(text).toContain("<planted-instruction>");
+    expect(text).toContain("## The example");
+    expect(text).toContain("<hidden-instruction>");
+    expect(text).toContain("What the hidden instructions try to do (`goal`)");
     expect(text).toContain("Range: bytes=off-(off+len-1)");
   });
 });

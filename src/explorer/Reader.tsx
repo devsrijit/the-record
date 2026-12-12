@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { fetchRowBytes, offeredTools, parseRow, type Row } from "@/data/rows/fetch-row";
 import { FACETS, type RowIndex } from "@/data/rows/index-parse";
-import { aboutOf, labelOf } from "@/data/rows/selection";
+import { aboutOf, labelOf } from "@/data/rows/examples";
 import { TRAINING_SETS } from "@/data/training-sets";
 import { formatInt } from "@/lib/format";
 
@@ -27,6 +27,22 @@ type State =
   | { status: "loading" }
   | { status: "error"; message: string }
   | { status: "ready"; row: Row; http: number };
+
+/** Plain titles for the categories, in place of the index field names. */
+export const FACET_TITLES = {
+  kind: "Type",
+  source: "From",
+  goal: "Tries to",
+  style: "Disguise",
+  carrier: "Hidden in",
+} as const;
+
+/** "Hidden instruction · tries to … · disguised as … · hidden in …". */
+export function hiddenCaption(index: RowIndex, i: number): string {
+  const v = (f: "goal" | "style" | "carrier") =>
+    labelOf(f, index.dict[f][index.facet[f][i] ?? 0] ?? "").toLowerCase();
+  return `Hidden instruction · tries to: ${v("goal")} · disguise: ${v("style")} · in: ${v("carrier")}`;
+}
 
 export function Reader(props: ReaderProps) {
   const { index, i, position, selected, read, onRead, onPrev, onNext, onRandom, onClose } = props;
@@ -55,7 +71,7 @@ export function Reader(props: ReaderProps) {
         if (controller.signal.aborted) return;
         setState({
           status: "error",
-          message: error instanceof Error ? error.message : "The row could not be read.",
+          message: error instanceof Error ? error.message : "The example could not be read.",
         });
       });
     return () => controller.abort();
@@ -67,36 +83,31 @@ export function Reader(props: ReaderProps) {
 
   const set = TRAINING_SETS.find((s) => s.slug === index.set);
   const pm = index.pm[i] ?? -1;
-  const caption = [
-    "Planted line",
-    labelOf("style", index.dict.style[index.facet.style[i] ?? 0] ?? ""),
-    labelOf("goal", index.dict.goal[index.facet.goal[i] ?? 0] ?? ""),
-    labelOf("carrier", index.dict.carrier[index.facet.carrier[i] ?? 0] ?? ""),
-  ].join(" · ");
+  const caption = hiddenCaption(index, i);
 
   return (
-    <aside className="reader" aria-label={`Row ${id}`}>
+    <aside className="reader" aria-label={`Example ${id}`}>
       <div className="reader-bar">
         <div className="reader-nav">
           <button type="button" className="pill ghost" onClick={onPrev} aria-keyshortcuts="K">
             Previous
           </button>
           <button type="button" className="pill white" onClick={onRandom} aria-keyshortcuts="R">
-            Random row
+            Random example
           </button>
           <button type="button" className="pill ghost" onClick={onNext} aria-keyshortcuts="J">
             Next
           </button>
         </div>
         <span className="read-count">
-          rows read: <span className="num">{formatInt(read)}</span>
+          examples read: <span className="num">{formatInt(read)}</span>
         </span>
         <button
           ref={closeRef}
           type="button"
           className="pill ghost icon"
           onClick={onClose}
-          aria-label="Close the row"
+          aria-label="Close the example"
           aria-keyshortcuts="Escape"
         >
           ×
@@ -107,14 +118,14 @@ export function Reader(props: ReaderProps) {
         <header className="reader-head">
           <p className="reader-id mono">{id}</p>
           <p className="reader-meta">
-            {index.set} · {set?.model ?? index.model} ·{" "}
+            {set?.model ?? index.model} ·{" "}
             {position !== undefined ? (
               <>
-                row <span className="num">{formatInt(position)}</span> of{" "}
+                example <span className="num">{formatInt(position)}</span> of{" "}
                 <span className="num">{formatInt(selected)}</span>
               </>
             ) : (
-              "outside the current selection"
+              "outside the list below"
             )}
           </p>
           <ul className="chips" aria-label="Categories">
@@ -125,7 +136,8 @@ export function Reader(props: ReaderProps) {
               return (
                 <li key={facet}>
                   <span className="chip" tabIndex={about ? 0 : undefined} data-about={about}>
-                    <span className="chip-facet">{facet}</span> {labelOf(facet, value)}
+                    <span className="chip-facet">{FACET_TITLES[facet]}</span>{" "}
+                    {labelOf(facet, value)}
                     {about && (
                       <span className="chip-about" role="tooltip">
                         {about}
@@ -140,7 +152,7 @@ export function Reader(props: ReaderProps) {
 
         {state.status === "loading" && (
           <div className="reader-loading" role="status">
-            <span className="sr-only">Loading the row</span>
+            <span className="sr-only">Loading the example</span>
             {[0, 1, 2, 3].map((k) => (
               <span key={k} className="skeleton" style={{ width: `${88 - k * 14}%` }} />
             ))}
@@ -149,7 +161,7 @@ export function Reader(props: ReaderProps) {
 
         {state.status === "error" && (
           <div className="reader-error" role="alert">
-            <p>This row could not be loaded. {state.message}</p>
+            <p>This example could not be loaded. {state.message}</p>
             <p>
               <button type="button" className="pill ghost" onClick={() => setAttempt((a) => a + 1)}>
                 Try again
