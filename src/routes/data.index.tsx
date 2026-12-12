@@ -1,25 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { z } from "zod";
 
 import { DataPage } from "@/explorer/DataPage";
 import explorerCss from "@/explorer/explorer.css?url";
 import { SITE, absolute } from "@/site";
 
-const TITLE = "What the models learned from";
+const TITLE = "Spot the hidden instruction";
 const DESCRIPTION =
-  "The 26,552 example conversations three AI models learned from, to ignore instructions hidden in tool results. Read one, see what is inside, browse them all.";
+  "A small game with real training examples: find the instruction hidden in a tool's answer, then see how the model learned to ignore it.";
 
 export const Route = createFileRoute("/data/")({
-  validateSearch: z.object({
-    set: z.string().optional(),
-    hidden: z.string().optional(),
-    kind: z.string().optional(),
-    goal: z.string().optional(),
-    style: z.string().optional(),
-    carrier: z.string().optional(),
-    row: z.string().optional(),
-    copy: z.string().optional(),
-  }),
   head: () => ({
     meta: [
       { title: `${TITLE} · ${SITE.name}` },

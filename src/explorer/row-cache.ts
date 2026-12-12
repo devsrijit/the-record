@@ -1,4 +1,4 @@
-// One fetch per example per page load, shared by the featured example and the browse cards.
+// One fetch per example per page load, including candidates the game skips before showing.
 
 import { fetchRowBytes, parseRow, type Row } from "@/data/rows/fetch-row";
 import type { RowIndex } from "@/data/rows/index-parse";
