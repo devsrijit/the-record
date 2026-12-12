@@ -55,6 +55,7 @@ export function HomePage() {
       <Field paused={isPaused} />
       <SiteHeader
         nav={NAV}
+        dataLink
         controls={
           <button
             type="button"

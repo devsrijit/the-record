@@ -16,7 +16,7 @@ export function GroupList({ bands, groupName, onGroup, onRandom, onOpenId }: Gro
   const [id, setId] = useState("");
   const [missing, setMissing] = useState(false);
   return (
-    <section className="group-list" aria-labelledby="group-list-title">
+    <section className="group-list" id="all-groups" aria-labelledby="group-list-title">
       <h2 id="group-list-title">The same rows as a list</h2>
       <p className="soft">
         Grouped by {groupName.toLowerCase()}. Choose a group to narrow the atlas to it.
@@ -48,6 +48,7 @@ export function GroupList({ bands, groupName, onGroup, onRandom, onOpenId }: Gro
         ))}
       </div>
       <form
+        id="open-by-id"
         className="open-id"
         onSubmit={(e) => {
           e.preventDefault();

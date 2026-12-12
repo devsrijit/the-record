@@ -55,7 +55,7 @@ export function matches(index: RowIndex, i: number, filters: Filters): boolean {
 export interface Group {
   value: string;
   label: string;
-  /** Row positions in the set, ordered by turn count, then file order. */
+  /** Row positions in the set, in a fixed shuffled order (a hash of the row id), then file order. */
   rows: Int32Array;
 }
 
@@ -81,11 +81,24 @@ export function selectBands(indexes: RowIndex[], filters: Filters, key: GroupKey
       const groups = values.flatMap((value, k) => {
         const rows = buckets[k] ?? [];
         if (rows.length === 0) return [];
-        rows.sort((a, b) => (index.turns[a] ?? 0) - (index.turns[b] ?? 0) || a - b);
+        // Shuffled, not sorted by length: sorted runs line their trained ticks up into stripes.
+        const hashOf = (i: number) => hashId(index.ids[i] ?? "");
+        const keys = new Map(rows.map((i) => [i, hashOf(i)]));
+        rows.sort((a, b) => (keys.get(a) ?? 0) - (keys.get(b) ?? 0) || a - b);
         return [{ value, label: labelOf(key, value), rows: Int32Array.from(rows) }];
       });
       return { index, total: groups.reduce((n, g) => n + g.rows.length, 0), groups };
     });
+}
+
+/** FNV-1a, 32 bits: a fixed pseudo-random key per row id. */
+export function hashId(id: string): number {
+  let h = 0x811c9dc5;
+  for (let k = 0; k < id.length; k++) {
+    h ^= id.charCodeAt(k);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
 }
 
 export interface RowRef {

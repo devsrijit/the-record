@@ -5,7 +5,7 @@ import { Segmented } from "@/components/Segmented";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SET_SLUGS, plantedCount, repeatIndex, type RowIndex } from "@/data/rows/index-parse";
-import { layoutAtlas, p90Turns } from "@/data/rows/layout";
+import { layoutAtlas, capTurns } from "@/data/rows/layout";
 import {
   ENDS_VALUES,
   GROUP_KEYS,
@@ -58,6 +58,12 @@ function countMatching(indexes: RowIndex[], filters: Filters): number {
   }
   return n;
 }
+
+const NAV = [
+  { href: "#atlas", label: "Atlas" },
+  { href: "#all-groups", label: "All groups" },
+  { href: "#open-by-id", label: "Open by id" },
+] as const;
 
 const GROUP_OPTIONS = GROUP_KEYS.map((k) => ({ value: k, label: GROUP_NAMES[k] }));
 
@@ -128,7 +134,7 @@ export function DataPage() {
     return map;
   }, [indexes]);
   const caps = useMemo(
-    () => new Map((indexes ?? []).map((ix) => [ix.set, p90Turns(ix)] as const)),
+    () => new Map((indexes ?? []).map((ix) => [ix.set, capTurns(ix)] as const)),
     [indexes],
   );
 
@@ -258,7 +264,7 @@ export function DataPage() {
 
   return (
     <>
-      <SiteHeader nav={[]} />
+      <SiteHeader nav={NAV} />
       <main id="main" className="data-page">
         <div inert={sheet || undefined}>
           <header className="entry-head data-head">
@@ -286,6 +292,7 @@ export function DataPage() {
         <div className="data-body" data-open={open ? "" : undefined}>
           <section
             className="data-atlas"
+            id="atlas"
             aria-label="Atlas of every row"
             inert={sheet || undefined}
           >

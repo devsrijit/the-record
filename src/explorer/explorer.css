@@ -243,7 +243,12 @@
   animation: data-fade 0.18s var(--ease) both;
 }
 
+.atlas-group .num {
+  flex-shrink: 0;
+}
+
 .atlas-group .name {
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
 }

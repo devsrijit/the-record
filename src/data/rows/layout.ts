@@ -30,7 +30,7 @@ export interface BandBox {
   height: number;
   /** Device pixels: one line of marks, without the gap under it. */
   lineH: number;
-  /** Ticks drawn before a column is clipped: the 90th percentile of the set's turn counts. */
+  /** Ticks drawn before a column is clipped: the 75th percentile of the set's turn counts. */
   cap: number;
   groups: GroupBox[];
 }
@@ -54,16 +54,20 @@ export interface AtlasLayout {
 export const LABEL_COLUMN = 160;
 const BAND_HEADER = 30;
 const GROUP_LABEL = 24;
-const GROUP_GAP = 12;
-const BAND_GAP = 36;
+const GROUP_GAP = 6;
+const BAND_GAP = 20;
 const STACK_GAP = 10;
 const BAND_MIN = 92;
+/** Narrowest a group's marks get, so a small group keeps its label and count. */
+export const GROUP_MIN = 72;
+/** Gap between lines of marks, so each line reads as its own strip. */
+const LINE_GAP = 5;
 
-/** The 90th percentile of the set's turn counts: the line height of its band, in ticks. */
-export function p90Turns(index: RowIndex): number {
+/** The 75th percentile of the set's turn counts: the line height of its band, in ticks. */
+export function capTurns(index: RowIndex): number {
   if (index.length === 0) return 1;
   const sorted = Array.from(index.turns).sort((a, b) => a - b);
-  return Math.max(1, sorted[Math.min(sorted.length - 1, Math.floor(0.9 * sorted.length))] ?? 1);
+  return Math.max(1, sorted[Math.min(sorted.length - 1, Math.floor(0.75 * sorted.length))] ?? 1);
 }
 
 export function layoutAtlas(
@@ -79,7 +83,7 @@ export function layoutAtlas(
   const pitch =
     stacked && dpr >= 2 ? Math.max(1, Math.round(0.5 * dpr)) : Math.max(1, Math.round(dpr));
   const tick = Math.max(2, dev(2));
-  const lineGap = Math.max(2, dev(2));
+  const lineGap = Math.max(2, dev(LINE_GAP));
   const areaX = dev(labelColumn);
   const areaW = dev(cssWidth) - areaX;
   const perLine = Math.max(1, Math.floor(areaW / pitch));
@@ -115,9 +119,13 @@ export function layoutAtlas(
       const n = band.groups.length;
       const gapDev = dev(GROUP_GAP);
       const usable = Math.max(n, Math.floor((areaW - Math.max(0, n - 1) * gapDev) / pitch));
+      const minCols = Math.max(
+        1,
+        Math.min(Math.floor(usable / n), Math.ceil(dev(GROUP_MIN) / pitch)),
+      );
       let lines = Math.max(1, Math.ceil(band.total / usable));
       const colsFor = (l: number) =>
-        band.groups.map((g) => Math.max(1, Math.ceil(g.rows.length / l)));
+        band.groups.map((g) => Math.max(minCols, Math.ceil(g.rows.length / l)));
       let cols = colsFor(lines);
       while (cols.reduce((a, b) => a + b, 0) > usable && lines < band.total) {
         lines++;
@@ -138,7 +146,9 @@ export function layoutAtlas(
         });
         gx += c * pitch + gapDev;
       });
-      y = marksTop + Math.ceil((lines * linePitch) / dpr);
+      // The band is as tall as its tallest group; a small group has fewer lines.
+      const tallest = Math.max(1, ...groups.map((g) => g.lines));
+      y = marksTop + Math.ceil((tallest * linePitch - lineGap) / dpr);
     }
     // A label beside the band needs room for the model name, its slug and its count.
     if (labelColumn) y = Math.max(y, top + BAND_MIN);

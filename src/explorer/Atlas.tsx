@@ -249,25 +249,23 @@ export function Atlas({ layout, indexes, groupKey, open, onOpen, onGroup, onSet 
         </div>
       ))}
       {layout.bands.flatMap((band) =>
-        band.groups
-          .filter((g) => layout.stacked || g.w / dpr >= 64)
-          .map((g) => (
-            <button
-              key={`${groupKey}:${band.set}:${g.value}`}
-              type="button"
-              className="atlas-group"
-              style={{
-                left: g.x / dpr,
-                top: g.y / dpr - 22,
-                maxWidth: layout.stacked ? undefined : g.w / dpr,
-              }}
-              onClick={() => onGroup(g.value)}
-              title={`${labelOf(groupKey, g.value)}: show only these rows`}
-            >
-              <span className="name">{g.label}</span>
-              <span className="num">{formatInt(g.rows.length)}</span>
-            </button>
-          )),
+        band.groups.map((g) => (
+          <button
+            key={`${groupKey}:${band.set}:${g.value}`}
+            type="button"
+            className="atlas-group"
+            style={{
+              left: g.x / dpr,
+              top: g.y / dpr - 22,
+              maxWidth: layout.stacked ? undefined : g.w / dpr,
+            }}
+            onClick={() => onGroup(g.value)}
+            title={`${labelOf(groupKey, g.value)}: show only these rows`}
+          >
+            <span className="name">{g.label}</span>
+            <span className="num">{formatInt(g.rows.length)}</span>
+          </button>
+        )),
       )}
       {openFrame && <span className="atlas-frame open" style={openFrame} aria-hidden="true" />}
       {hover && hoverFrame && hoverIndex && (
