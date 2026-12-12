@@ -565,9 +565,16 @@
 .reader-bar {
   display: flex;
   align-items: center;
+  flex-wrap: nowrap;
   gap: 10px;
   padding: 12px 12px 12px 16px;
   border-bottom: 1px solid var(--line);
+}
+
+/* One row on desktop: only the count gives way, and it gives way to an ellipsis. */
+.reader-nav,
+.reader-bar > .pill.icon {
+  flex: none;
 }
 
 .reader-nav {
@@ -577,6 +584,9 @@
 
 .read-count {
   margin-left: auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-size: 12px;
   color: var(--faint);
   white-space: nowrap;
@@ -939,10 +949,6 @@ body:has(.data-page[data-open]) [data-agentation-portal] {
   display: none !important;
 }
 
-.reader-bar {
-  flex-wrap: wrap;
-}
-
 @media (max-width: 860px) {
   .example .turn[data-trained] .turn-text,
   .example .turn-text {
@@ -966,6 +972,13 @@ body:has(.data-page[data-open]) [data-agentation-portal] {
 .copy-switch .fchip {
   height: 26px;
   font-size: 12px;
+}
+
+.copy-hint {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--faint);
 }
 
 .inside-block .fold {
