@@ -13,11 +13,9 @@ type SiteHeaderProps = {
   nav: readonly NavItem[];
   /** Extra controls before the primary button, for example the field's pause button. */
   controls?: ReactNode;
-  /** The site-wide "Data" link, shown only in the home page's nav. */
-  dataLink?: boolean;
 };
 
-export function SiteHeader({ nav, controls, dataLink = false }: SiteHeaderProps) {
+export function SiteHeader({ nav, controls }: SiteHeaderProps) {
   const [solid, setSolid] = useState(false);
 
   useEffect(() => {
@@ -43,7 +41,6 @@ export function SiteHeader({ nav, controls, dataLink = false }: SiteHeaderProps)
             </a>
           ),
         )}
-        {dataLink && <Link to="/data">Data</Link>}
       </nav>
       <div className="header-end">
         {controls}

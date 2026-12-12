@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SlugRouteImport } from './routes/$slug'
-import { Route as DataDotmdRouteImport } from './routes/data[.]md'
 import { Route as FeedDotxmlRouteImport } from './routes/feed[.]xml'
 import { Route as IndexDotmdRouteImport } from './routes/index[.]md'
 import { Route as LlmsFullDottxtRouteImport } from './routes/llms-full[.]txt'
@@ -19,7 +18,6 @@ import { Route as LlmsDottxtRouteImport } from './routes/llms[.]txt'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as Char123slugChar125DotmdRouteImport } from './routes/{$slug}[.]md'
-import { Route as DataIndexRouteImport } from './routes/data.index'
 import { Route as DataResultsDotjsonRouteImport } from './routes/data/results[.]json'
 
 const IndexRoute = IndexRouteImport.update({
@@ -30,11 +28,6 @@ const IndexRoute = IndexRouteImport.update({
 const SlugRoute = SlugRouteImport.update({
   id: '/$slug',
   path: '/$slug',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const DataDotmdRoute = DataDotmdRouteImport.update({
-  id: '/data.md',
-  path: '/data.md',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FeedDotxmlRoute = FeedDotxmlRouteImport.update({
@@ -72,11 +65,6 @@ const Char123slugChar125DotmdRoute = Char123slugChar125DotmdRouteImport.update({
   path: '/{$slug}.md',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DataIndexRoute = DataIndexRouteImport.update({
-  id: '/data/',
-  path: '/data/',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const DataResultsDotjsonRoute = DataResultsDotjsonRouteImport.update({
   id: '/data/results.json',
   path: '/data/results.json',
@@ -86,7 +74,6 @@ const DataResultsDotjsonRoute = DataResultsDotjsonRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$slug': typeof SlugRoute
-  '/data.md': typeof DataDotmdRoute
   '/feed.xml': typeof FeedDotxmlRoute
   '/index.md': typeof IndexDotmdRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
@@ -95,12 +82,10 @@ export interface FileRoutesByFullPath {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/{$slug}.md': typeof Char123slugChar125DotmdRoute
   '/data/results.json': typeof DataResultsDotjsonRoute
-  '/data/': typeof DataIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$slug': typeof SlugRoute
-  '/data.md': typeof DataDotmdRoute
   '/feed.xml': typeof FeedDotxmlRoute
   '/index.md': typeof IndexDotmdRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
@@ -109,13 +94,11 @@ export interface FileRoutesByTo {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/{$slug}.md': typeof Char123slugChar125DotmdRoute
   '/data/results.json': typeof DataResultsDotjsonRoute
-  '/data': typeof DataIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$slug': typeof SlugRoute
-  '/data.md': typeof DataDotmdRoute
   '/feed.xml': typeof FeedDotxmlRoute
   '/index.md': typeof IndexDotmdRoute
   '/llms-full.txt': typeof LlmsFullDottxtRoute
@@ -124,14 +107,12 @@ export interface FileRoutesById {
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/{$slug}.md': typeof Char123slugChar125DotmdRoute
   '/data/results.json': typeof DataResultsDotjsonRoute
-  '/data/': typeof DataIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/$slug'
-    | '/data.md'
     | '/feed.xml'
     | '/index.md'
     | '/llms-full.txt'
@@ -140,12 +121,10 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/{$slug}.md'
     | '/data/results.json'
-    | '/data/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/$slug'
-    | '/data.md'
     | '/feed.xml'
     | '/index.md'
     | '/llms-full.txt'
@@ -154,12 +133,10 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/{$slug}.md'
     | '/data/results.json'
-    | '/data'
   id:
     | '__root__'
     | '/'
     | '/$slug'
-    | '/data.md'
     | '/feed.xml'
     | '/index.md'
     | '/llms-full.txt'
@@ -168,13 +145,11 @@ export interface FileRouteTypes {
     | '/sitemap.xml'
     | '/{$slug}.md'
     | '/data/results.json'
-    | '/data/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SlugRoute: typeof SlugRoute
-  DataDotmdRoute: typeof DataDotmdRoute
   FeedDotxmlRoute: typeof FeedDotxmlRoute
   IndexDotmdRoute: typeof IndexDotmdRoute
   LlmsFullDottxtRoute: typeof LlmsFullDottxtRoute
@@ -183,7 +158,6 @@ export interface RootRouteChildren {
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   Char123slugChar125DotmdRoute: typeof Char123slugChar125DotmdRoute
   DataResultsDotjsonRoute: typeof DataResultsDotjsonRoute
-  DataIndexRoute: typeof DataIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -200,13 +174,6 @@ declare module '@tanstack/react-router' {
       path: '/$slug'
       fullPath: '/$slug'
       preLoaderRoute: typeof SlugRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/data.md': {
-      id: '/data.md'
-      path: '/data.md'
-      fullPath: '/data.md'
-      preLoaderRoute: typeof DataDotmdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/feed.xml': {
@@ -258,13 +225,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Char123slugChar125DotmdRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/data/': {
-      id: '/data/'
-      path: '/data'
-      fullPath: '/data/'
-      preLoaderRoute: typeof DataIndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/data/results.json': {
       id: '/data/results.json'
       path: '/data/results.json'
@@ -278,7 +238,6 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SlugRoute: SlugRoute,
-  DataDotmdRoute: DataDotmdRoute,
   FeedDotxmlRoute: FeedDotxmlRoute,
   IndexDotmdRoute: IndexDotmdRoute,
   LlmsFullDottxtRoute: LlmsFullDottxtRoute,
@@ -287,7 +246,6 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   Char123slugChar125DotmdRoute: Char123slugChar125DotmdRoute,
   DataResultsDotjsonRoute: DataResultsDotjsonRoute,
-  DataIndexRoute: DataIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

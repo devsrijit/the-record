@@ -1,5 +1,4 @@
 <!-- LOVABLE:BEGIN -->
-
 > [!IMPORTANT]
 > This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
 > published git history — force pushing, or rebasing/amending/squashing commits
@@ -28,18 +27,7 @@ use the editor.
   `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
-
 <!-- LOVABLE:END -->
 
 - Keep Atom serialization in `src/agents/feed.ts` and use existing entry metadata, so the feed and writeups cannot drift apart.
 - Keep content integrity tests in `src/test/` and exercise the XML route handlers, so missing entries in the actual responses fail the suite.
-- The `/data` game reads `public/data/index/<set>.json` at runtime and fetches one candidate at a time by HTTP Range; keep parsing, example picking, counts, playability and segmentation pure in `src/data/rows/`, so the real indexes can replace the fixture without code changes.
-- `/data.md` fetches the indexes from its own origin at request time and never imports them, so megabytes of index JSON stay out of the server bundle.
-- The `/data` page uses no pink (`--atk`): no learned answer there follows a hidden instruction; white light marks the found instruction.
-- `/data` fetches and caches one example at a time through `src/explorer/row-cache.ts`, skipping unplayable candidates before they appear, so the page never fetches thousands of rows up front.
-
-- Keep measured game disclosures in `src/explorer/Foldable.tsx`, using rendered text-line bounds and interruptible height transitions, so rich text never folds through glyphs.
-- Keep person links HTTP(S)-only in the safe React renderer; never render training text as HTML or change raw hidden-instruction offsets.
-
-- Load fontsource CSS once through explicit relative package imports in `src/styles/app.css`; page styles inherit the site font tokens, so linked CSS resolves correctly in preview and production.
-- Game keys use one 22ch inline column or stack above their value; never break a key segment mid-word, so long structured paths remain readable.
