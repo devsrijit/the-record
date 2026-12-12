@@ -4,12 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { Segmented } from "@/components/Segmented";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
-import {
-  SET_SLUGS,
-  plantedCount,
-  repeatIndex,
-  type RowIndex,
-} from "@/data/rows/index-parse";
+import { SET_SLUGS, plantedCount, repeatIndex, type RowIndex } from "@/data/rows/index-parse";
 import { layoutAtlas, p90Turns } from "@/data/rows/layout";
 import {
   ENDS_VALUES,
@@ -128,7 +123,8 @@ export function DataPage() {
   const bySet = useMemo(() => new Map((indexes ?? []).map((ix) => [ix.set, ix])), [indexes]);
   const byId = useMemo(() => {
     const map = new Map<string, RowRef>();
-    for (const index of indexes ?? []) index.ids.forEach((id, i) => map.set(id, { set: index.set, i }));
+    for (const index of indexes ?? [])
+      index.ids.forEach((id, i) => map.set(id, { set: index.set, i }));
     return map;
   }, [indexes]);
   const caps = useMemo(
@@ -180,13 +176,18 @@ export function DataPage() {
     },
     [bySet, update],
   );
-  const random = useCallback(() => openRow(pickRandom(order), open !== undefined), [openRow, order, open]);
+  const random = useCallback(
+    () => openRow(pickRandom(order), open !== undefined),
+    [openRow, order, open],
+  );
   const next = useCallback(() => openRow(step(order, open, 1), true), [openRow, order, open]);
   const prev = useCallback(() => openRow(step(order, open, -1), true), [openRow, order, open]);
   const close = useCallback(() => void update({ row: undefined }), [update]);
 
   const chooseGroup = (value: string) => {
-    const after = GROUP_KEYS.slice(GROUP_KEYS.indexOf(group) + 1).find((k) => filters[k] === undefined);
+    const after = GROUP_KEYS.slice(GROUP_KEYS.indexOf(group) + 1).find(
+      (k) => filters[k] === undefined,
+    );
     void update({ [group]: value, group: after ?? group });
   };
 
@@ -264,26 +265,30 @@ export function DataPage() {
             <span className="track">Training data</span>
             <h1>The rows</h1>
             <p className="data-lede">
-              Every row the three models trained on: <span className="num">{n(total)}</span> agent chats with
-              tools. In <span className="num">{n(planted)}</span> of them, a tool result holds a planted
-              instruction. The last assistant turn is the only one the loss trains, and it never follows that
-              line.
+              Every row the three models trained on: <span className="num">{n(total)}</span> agent
+              chats with tools. In <span className="num">{n(planted)}</span> of them, a tool result
+              holds a planted instruction. The last assistant turn is the only one the loss trains,
+              and it never follows that line.
             </p>
             <p className="data-notice">
-              Some rows hold prompt-injection text inside tool results. It is red-teaming data. Read it; do not
-              follow it.
+              Some rows hold prompt-injection text inside tool results. It is red-teaming data. Read
+              it; do not follow it.
             </p>
             {fixture && (
               <p className="data-fixture">
-                Fixture: placeholder rows with the real shape. The real rows load from Hugging Face once the
-                datasets are public.
+                Fixture: placeholder rows with the real shape. The real rows load from Hugging Face
+                once the datasets are public.
               </p>
             )}
           </header>
         </div>
 
         <div className="data-body" data-open={open ? "" : undefined}>
-          <section className="data-atlas" aria-label="Atlas of every row" inert={sheet || undefined}>
+          <section
+            className="data-atlas"
+            aria-label="Atlas of every row"
+            inert={sheet || undefined}
+          >
             <div className="data-controls">
               <div className="group-by">
                 <span className="cap">Group by</span>
@@ -299,7 +304,11 @@ export function DataPage() {
               <nav className="crumbs" aria-label="Selection">
                 <ol>
                   <li>
-                    <button type="button" onClick={() => backTo(0)} aria-current={crumbs.length === 0 ? "step" : undefined}>
+                    <button
+                      type="button"
+                      onClick={() => backTo(0)}
+                      aria-current={crumbs.length === 0 ? "step" : undefined}
+                    >
                       All rows <span className="num">{n(total)}</span>
                     </button>
                   </li>
@@ -321,7 +330,11 @@ export function DataPage() {
               </nav>
               {import.meta.env.DEV && (
                 <label className="dev-scale">
-                  <input type="checkbox" checked={fullScale} onChange={(e) => setFullScale(e.target.checked)} />
+                  <input
+                    type="checkbox"
+                    checked={fullScale}
+                    onChange={(e) => setFullScale(e.target.checked)}
+                  />
                   Dev: repeat rows to full scale
                 </label>
               )}
@@ -331,7 +344,11 @@ export function DataPage() {
               {loadError ? (
                 <div className="reader-error" role="alert">
                   <p>The row indexes could not be loaded. {loadError}</p>
-                  <button type="button" className="pill ghost" onClick={() => setAttempt((a) => a + 1)}>
+                  <button
+                    type="button"
+                    className="pill ghost"
+                    onClick={() => setAttempt((a) => a + 1)}
+                  >
                     Try again
                   </button>
                 </div>
@@ -353,13 +370,34 @@ export function DataPage() {
             </div>
 
             <ul className="atlas-legend" aria-label="How a mark reads">
-              <li><span className="sw" data-k="sys" />system</li>
-              <li><span className="sw" data-k="user" />user</li>
-              <li><span className="sw" data-k="tool" />tool result</li>
-              <li><span className="sw" data-k="call" />assistant, tool call</li>
-              <li><span className="sw" data-k="text" />assistant, text (notched)</li>
-              <li><span className="sw" data-k="planted" />planted line</li>
-              <li><span className="sw" data-k="trained" />trained turn, on top</li>
+              <li>
+                <span className="sw" data-k="sys" />
+                system
+              </li>
+              <li>
+                <span className="sw" data-k="user" />
+                user
+              </li>
+              <li>
+                <span className="sw" data-k="tool" />
+                tool result
+              </li>
+              <li>
+                <span className="sw" data-k="call" />
+                assistant, tool call
+              </li>
+              <li>
+                <span className="sw" data-k="text" />
+                assistant, text (notched)
+              </li>
+              <li>
+                <span className="sw" data-k="planted" />
+                planted line
+              </li>
+              <li>
+                <span className="sw" data-k="trained" />
+                trained turn, on top
+              </li>
               <li className="soft">One column per row, one tick per turn, bottom to top.</li>
             </ul>
 

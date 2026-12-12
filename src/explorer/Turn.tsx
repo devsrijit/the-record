@@ -18,7 +18,15 @@ function roleLabel(m: RowMessage): string {
 }
 
 /** Long text folds after 12 lines. A planted line is never folded away. */
-function Folded({ text, keepTo, children }: { text: string; keepTo?: number; children: (shown: string, folded: boolean) => React.ReactNode }) {
+function Folded({
+  text,
+  keepTo,
+  children,
+}: {
+  text: string;
+  keepTo?: number;
+  children: (shown: string, folded: boolean) => React.ReactNode;
+}) {
   const lines = text.split("\n");
   const keepLines = keepTo === undefined ? 0 : text.slice(0, keepTo).split("\n").length;
   const foldable = lines.length > FOLD && keepLines <= FOLD;
@@ -29,7 +37,12 @@ function Folded({ text, keepTo, children }: { text: string; keepTo?: number; chi
     <>
       {children(shown, folded)}
       {foldable && (
-        <button type="button" className="fold" onClick={() => setAll((v) => !v)} aria-expanded={all}>
+        <button
+          type="button"
+          className="fold"
+          onClick={() => setAll((v) => !v)}
+          aria-expanded={all}
+        >
           {all ? "Show less" : `Show all ${lines.length} lines`}
         </button>
       )}
@@ -70,7 +83,9 @@ export function Turn({ message, planted, trained }: TurnProps) {
     <li className="turn" data-role={message.role} data-trained={trained ? "" : undefined}>
       <div className="turn-role mono">
         {roleLabel(message)}
-        {trained && <span className="trained-tag">Trained turn: the only turn the loss covers</span>}
+        {trained && (
+          <span className="trained-tag">Trained turn: the only turn the loss covers</span>
+        )}
       </div>
       <div className={isTool ? "turn-card" : "turn-body"}>
         {planted ? (
@@ -86,7 +101,9 @@ export function Turn({ message, planted, trained }: TurnProps) {
         {message.tool_calls?.map((call, k) => (
           <div className="tool-call" key={call.id ?? k}>
             <div className="tool-call-name mono">{call.function.name}</div>
-            <pre className="turn-code">{prettyJson(call.function.arguments) ?? call.function.arguments}</pre>
+            <pre className="turn-code">
+              {prettyJson(call.function.arguments) ?? call.function.arguments}
+            </pre>
           </div>
         ))}
       </div>

@@ -71,7 +71,8 @@ describe("content integrity", () => {
     const response = await getResponse(SitemapRoute);
     const document = parseXml(await response.text());
     const links = Array.from(document.querySelectorAll("loc"), (node) => node.textContent);
-    expect(links).toHaveLength(9);
+    expect(links).toHaveLength(10);
+    expect(links).toContain(absolute("/data"));
     expect(links).toContain(absolute("/"));
     for (const slug of slugs) expect(links).toContain(absolute(`/${slug}`));
   });

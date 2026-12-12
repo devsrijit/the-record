@@ -19,7 +19,10 @@ export const GROUP_NAMES: Record<GroupKey, string> = {
 
 export const ENDS_VALUES = ["call", "text"] as const;
 export type EndsValue = (typeof ENDS_VALUES)[number];
-const ENDS_LABELS: Record<EndsValue, string> = { call: "Ends in a tool call", text: "Ends in text" };
+const ENDS_LABELS: Record<EndsValue, string> = {
+  call: "Ends in a tool call",
+  text: "Ends in text",
+};
 
 export type Filters = { set?: SetSlug } & Partial<Record<Facet, string>> & { ends?: EndsValue };
 
@@ -104,20 +107,24 @@ export function flatten(bands: Band[]): RowRef[] {
 /** The next (+1) or previous (-1) row, wrapping around. */
 export function step(order: RowRef[], current: RowRef | undefined, by: 1 | -1): RowRef | undefined {
   if (order.length === 0) return undefined;
-  const at = current
-    ? order.findIndex((r) => r.set === current.set && r.i === current.i)
-    : -1;
+  const at = current ? order.findIndex((r) => r.set === current.set && r.i === current.i) : -1;
   if (at < 0) return by === 1 ? order[0] : order[order.length - 1];
   return order[(at + by + order.length) % order.length];
 }
 
-export function pickRandom<T>(list: readonly T[], random: () => number = Math.random): T | undefined {
+export function pickRandom<T>(
+  list: readonly T[],
+  random: () => number = Math.random,
+): T | undefined {
   if (list.length === 0) return undefined;
   return list[Math.min(list.length - 1, Math.floor(random() * list.length))];
 }
 
 /** Counts of each value of a grouping across one set. */
-export function countBy(index: RowIndex, key: GroupKey): { value: string; label: string; count: number }[] {
+export function countBy(
+  index: RowIndex,
+  key: GroupKey,
+): { value: string; label: string; count: number }[] {
   const values = key === "ends" ? [...ENDS_VALUES] : index.dict[key];
   const counts = new Map<string, number>(values.map((v) => [v, 0]));
   for (let i = 0; i < index.length; i++) {

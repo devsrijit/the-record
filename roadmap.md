@@ -1,6 +1,7 @@
 # Current tasks
 
-- [x] Add the Atom feed and discovery links; verify the endpoint.
-- [x] Add content integrity tests and run the full Vitest suite.
+- [x] Atom feed and content integrity tests.
+- [x] /data explorer: page, atlas, reader, /data.md, links, nav, tests.
+- [x] Lint, typecheck, vitest clean; check /data at 1440, 1024, 390.
 
-Do not change visual presentation or entry Markdown. Do not publish or deploy.
+Do not publish or deploy.

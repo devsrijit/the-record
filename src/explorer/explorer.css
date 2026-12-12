@@ -1,0 +1,806 @@
+/* The /data page: the atlas of every training row, and the reader for one row.
+   No pink here: on this site pink means an attack got through, and no trained turn in these sets
+   follows a planted line. Greys carry the structure; white light marks the planted line. */
+
+.data-page {
+  /* Atlas-only greys, read by the canvas painter. A wide ladder, so neighbouring roles part. */
+  --mk-sys: #383838; /* 22% white */
+  --mk-tool: #575757; /* 34% */
+  --mk-user: #7a7a7a; /* 48% */
+  --mk-call: #9e9e9e; /* 62% */
+  --mk-text: #9e9e9e; /* 62%, notched */
+  --mk-planted: #cccccc; /* 80%, with a stepped halo */
+  --mk-halo-1: #4a4a4a;
+  --mk-halo-2: #242424;
+  --mk-trained: #f9f9f9; /* the only solid white */
+
+  padding: 136px 0 120px;
+}
+
+.data-head .data-lede {
+  margin: 22px auto 0;
+  max-width: 640px;
+  font: 400 19px/1.55 var(--serif);
+  color: var(--body);
+  text-wrap: pretty;
+}
+
+.data-page .num {
+  font-family: var(--num);
+  font-weight: var(--num-w);
+  letter-spacing: var(--num-tr);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.data-lede .num {
+  color: var(--hi);
+  font-size: 0.86em;
+}
+
+.data-notice,
+.data-fixture {
+  margin: 18px auto 0;
+  max-width: 560px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--muted);
+}
+
+.data-fixture {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 1px var(--line2);
+  color: var(--soft);
+}
+
+.data-body {
+  max-width: var(--wrap);
+  margin: 64px auto 0;
+  padding: 0 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+
+.data-body[data-open] {
+  grid-template-columns: minmax(0, 1fr) 440px;
+}
+
+@media (max-width: 1279px) {
+  .data-body[data-open] {
+    grid-template-columns: minmax(0, 1fr) 380px;
+  }
+}
+
+@media (max-width: 860px) {
+  .data-body[data-open] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.data-atlas {
+  min-width: 0;
+}
+
+/* ---------- controls ---------- */
+
+.data-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 24px;
+  margin-bottom: 28px;
+}
+
+.group-by {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.data-page .cap {
+  font: 500 11px var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cap);
+  white-space: nowrap;
+}
+
+.seg-scroll {
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 4px;
+  margin: -4px;
+}
+
+.crumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.crumbs li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.crumbs button {
+  border: 0;
+  background: none;
+  padding: 4px 6px;
+  border-radius: 6px;
+  color: var(--nav);
+  cursor: pointer;
+}
+
+.crumbs button[aria-current] {
+  color: var(--hi);
+}
+
+.crumbs .num,
+.atlas-group .num,
+.atlas-band-label .count {
+  color: var(--faint);
+  font-size: 12px;
+}
+
+.crumbs .sep {
+  color: var(--faint);
+}
+
+.dev-scale {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 12px var(--mono);
+  color: var(--faint);
+}
+
+/* ---------- atlas ---------- */
+
+.atlas-wrap {
+  position: relative;
+  min-height: 120px;
+}
+
+.atlas {
+  position: relative;
+}
+
+.atlas canvas {
+  display: block;
+  image-rendering: pixelated;
+  background: #000;
+}
+
+.atlas canvas[data-hovering] {
+  cursor: pointer;
+}
+
+.atlas-band-label {
+  position: absolute;
+  left: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  animation: data-fade 0.18s var(--ease) both;
+}
+
+.atlas-band-label[data-side] {
+  flex-direction: column;
+  gap: 4px;
+  width: 140px;
+}
+
+.atlas-band-label button {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+}
+
+.atlas-band-label .model {
+  font: 400 17px/1.2 var(--serif);
+  color: var(--hi);
+}
+
+.atlas-band-label .slug {
+  font: 11px var(--mono);
+  color: var(--faint);
+}
+
+.atlas-group {
+  position: absolute;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  height: 18px;
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: 12px;
+  color: var(--nav);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  animation: data-fade 0.18s var(--ease) both;
+}
+
+.atlas-group .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.atlas-frame {
+  position: absolute;
+  pointer-events: none;
+  outline: 1px solid rgb(255 255 255 / 0.55);
+  outline-offset: 2px;
+}
+
+.atlas-frame.open {
+  outline-color: rgb(255 255 255 / 0.9);
+  box-shadow: var(--halo-s);
+}
+
+.atlas-tip {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transform: translate(10px, calc(-100% - 8px));
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: rgb(14 14 15 / 0.94);
+  box-shadow: inset 0 0 0 1px var(--line2);
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--soft);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: data-fade 0.12s ease both;
+}
+
+.atlas-tip[data-flip] {
+  transform: translate(calc(-100% - 10px), calc(-100% - 8px));
+}
+
+.data-page .mono {
+  font-family: var(--mono);
+}
+
+.atlas-tip .mono {
+  color: var(--hi);
+}
+
+.atlas-loading {
+  padding: 40px 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.atlas-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.atlas-legend li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.atlas-legend .sw {
+  width: 3px;
+  height: 10px;
+  background: var(--mk-sys);
+}
+.atlas-legend .sw[data-k="user"] {
+  background: var(--mk-user);
+}
+.atlas-legend .sw[data-k="tool"] {
+  background: var(--mk-tool);
+}
+.atlas-legend .sw[data-k="call"] {
+  background: var(--mk-call);
+}
+.atlas-legend .sw[data-k="text"] {
+  background: var(--mk-text);
+  height: 8px;
+  margin-top: 2px;
+}
+.atlas-legend .sw[data-k="planted"] {
+  background: var(--mk-planted);
+  box-shadow:
+    1px 0 0 var(--mk-halo-1),
+    -1px 0 0 var(--mk-halo-1),
+    2px 0 0 var(--mk-halo-2),
+    -2px 0 0 var(--mk-halo-2);
+}
+.atlas-legend .sw[data-k="trained"] {
+  background: var(--mk-trained);
+}
+
+.data-page .soft {
+  color: var(--muted);
+}
+
+/* ---------- the text alternative ---------- */
+
+.group-list {
+  margin-top: 72px;
+  padding-top: 32px;
+  border-top: 1px solid var(--line);
+}
+
+.group-list h2 {
+  margin: 0;
+  font: 400 22px var(--serif);
+  color: var(--hi);
+}
+
+.group-list > p {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
+.group-list-bands {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 28px;
+  margin-top: 24px;
+}
+
+.group-list h3 {
+  margin: 0 0 10px;
+  font: 500 14px var(--sans);
+  color: var(--fg);
+}
+
+.group-list ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.group-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.group-list li .num {
+  color: var(--faint);
+}
+
+.group-list li .soft {
+  grid-column: 1 / -1;
+  justify-self: start;
+  font-size: 12px;
+}
+
+.data-page button.link {
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: left;
+  color: var(--soft);
+  cursor: pointer;
+}
+
+.open-id {
+  margin-top: 32px;
+  display: grid;
+  gap: 8px;
+  max-width: 420px;
+  font-size: 13px;
+  color: var(--soft);
+}
+
+.open-id > div {
+  display: flex;
+  gap: 8px;
+}
+
+.open-id input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.04);
+  box-shadow: inset 0 0 0 1px var(--line2);
+  color: var(--hi);
+  font: 13px var(--mono);
+}
+
+/* ---------- reader ---------- */
+
+.reader-slot {
+  position: sticky;
+  top: 88px;
+  min-width: 0;
+}
+
+.reader {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 104px);
+  border-radius: 14px;
+  background: var(--card);
+  box-shadow: inset 0 0 0 1px var(--line2);
+  animation: reader-in 0.28s var(--ease) both;
+}
+
+.reader-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 12px 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+
+.reader-nav {
+  display: flex;
+  gap: 6px;
+}
+
+.read-count {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--faint);
+  white-space: nowrap;
+}
+
+.reader-scroll {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 18px 22px;
+}
+
+.reader-id {
+  margin: 0;
+  font-size: 13px;
+  color: var(--hi);
+  word-break: break-all;
+}
+
+.reader-meta {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  position: relative;
+  display: inline-flex;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--line2);
+  font-size: 12px;
+  color: var(--soft);
+}
+
+.chip-facet {
+  font: 10px var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--faint);
+  align-self: center;
+}
+
+.chip-about {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  top: calc(100% + 6px);
+  width: 240px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #141415;
+  box-shadow: inset 0 0 0 1px var(--line2);
+  color: var(--soft);
+  line-height: 17px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.12s ease;
+}
+
+.chip:hover .chip-about,
+.chip:focus-visible .chip-about {
+  opacity: 1;
+  visibility: visible;
+}
+
+.turns {
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 18px;
+  animation: data-fade 0.16s ease both;
+}
+
+.turn-role {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 11px;
+  color: var(--faint);
+}
+
+.trained-tag {
+  color: var(--hi);
+}
+
+.turn-text,
+.turn-code {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.turn-text {
+  font: 14px/1.6 var(--sans);
+  color: var(--muted);
+}
+
+.turn[data-role="user"] .turn-text {
+  color: var(--soft);
+}
+
+.turn-code {
+  font: 12px/1.55 var(--mono);
+  color: var(--nav);
+}
+
+.turn-card {
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.025);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.turn-card .turn-text {
+  font-size: 13px;
+}
+
+.tool-call {
+  margin-top: 6px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--line2);
+}
+
+.tool-call-name {
+  margin-bottom: 4px;
+  font-size: 12px;
+  color: var(--fg);
+}
+
+/* The trained turn: the brightest text in the reader. */
+.turn[data-trained] .turn-text,
+.turn[data-trained] .turn-code,
+.turn[data-trained] .tool-call-name {
+  color: var(--hi);
+}
+
+.turn[data-trained] .tool-call {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.3);
+}
+
+/* The planted line: framed in white light, never brighter than the trained turn. */
+mark.planted {
+  background: rgb(255 255 255 / 0.04);
+  color: var(--fg);
+  outline: 1px solid rgb(255 255 255 / 0.6);
+  outline-offset: 1px;
+  border-radius: 2px;
+  box-shadow: var(--halo-s);
+  box-decoration-break: clone;
+}
+
+.planted-caption {
+  margin: 10px 0 0;
+  font: 11px var(--mono);
+  color: var(--soft);
+}
+
+.fold {
+  margin-top: 8px;
+  border: 0;
+  background: none;
+  padding: 0;
+  font-size: 12px;
+  color: var(--nav);
+  cursor: pointer;
+}
+
+.tools-offered {
+  margin-top: 24px;
+  font-size: 13px;
+  color: var(--soft);
+}
+
+.tools-offered summary {
+  cursor: pointer;
+}
+
+.tools-offered ul {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+
+.row-receipt {
+  margin: 24px 0 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 1px var(--line);
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+}
+
+.row-receipt > div {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 10px;
+}
+
+.row-receipt dt {
+  color: var(--faint);
+}
+
+.row-receipt dd {
+  margin: 0;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+
+.row-receipt a {
+  color: var(--fg);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.reader-loading {
+  display: grid;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.skeleton {
+  height: 10px;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 0.06);
+}
+
+.reader-error {
+  margin-top: 20px;
+  font-size: 13px;
+  color: var(--soft);
+}
+
+.reader-error a {
+  color: var(--fg);
+  text-decoration: underline;
+}
+
+/* On a phone the reader is a full-height sheet. */
+@media (max-width: 860px) {
+  .reader-slot[data-sheet] {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    top: 0;
+    background: #000;
+  }
+
+  .reader-slot[data-sheet] .reader {
+    height: 100%;
+    max-height: none;
+    border-radius: 0;
+    animation: sheet-in 0.36s var(--ease) both;
+  }
+
+  .reader-slot[data-sheet] .reader-bar {
+    order: 2;
+    border-bottom: 0;
+    border-top: 1px solid var(--line);
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  .reader-slot[data-sheet] .reader-scroll {
+    flex: 1;
+  }
+}
+
+@keyframes data-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes reader-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reader,
+  .reader-slot[data-sheet] .reader,
+  .turns,
+  .atlas-group,
+  .atlas-band-label,
+  .atlas-tip {
+    animation: none;
+  }
+}
+
+.atlas-legend .sw {
+  display: block;
+  flex: none;
+}
+
+@media (max-width: 860px) {
+  .reader-slot[data-sheet] .reader-bar {
+    flex-wrap: wrap;
+  }
+
+  .reader-slot[data-sheet] .read-count {
+    order: -1;
+    margin-left: 0;
+    flex: 1 0 calc(100% - 48px);
+  }
+}

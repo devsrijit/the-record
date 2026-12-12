@@ -18,7 +18,10 @@ export function Receipt({ index, i, status }: ReceiptProps) {
       <div>
         <dt>Bytes</dt>
         <dd className="mono">
-          {off}–{off + len - 1} <span className="soft">({formatInt(len)} bytes{status === 200 ? ", sliced from the whole file" : ""})</span>
+          {off}–{off + len - 1}{" "}
+          <span className="soft">
+            ({formatInt(len)} bytes{status === 200 ? ", sliced from the whole file" : ""})
+          </span>
         </dd>
       </div>
       <div>

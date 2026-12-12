@@ -2,6 +2,7 @@
  * Plain-text versions of the site for agents and crawlers. Every number comes from the same data
  * modules and Markdown sources as the pages, so the two cannot drift apart.
  */
+import { dataMarkdown } from "@/agents/data";
 import { entries, loadEntry } from "@/content/entries";
 import type { EntryDoc, EntryMeta } from "@/content/schema";
 import { EPISODE_COUNT } from "@/data/episodes";
@@ -33,6 +34,7 @@ Every page on this site is also available as plain Markdown: add \`.md\` to its 
 - [Overview of all eight entries](${absolute("/index.md")}): the results table, the cost on usefulness, the known limits and the method.
 - [Everything in one file](${absolute("/llms-full.txt")}): the overview and all eight writeups, concatenated.
 - [Results as JSON](${absolute("/data/results.json")}): attack counts, paired intervals and data prep throughput.
+- [The training rows](${absolute("/data.md")}): the three training sets, counts per category, and how to read any row by its byte range. The page: ${absolute("/data")}.
 - [Atom feed](${absolute("/feed.xml")}): titles, links, short summaries and updated dates for all eight entries.
 
 ## Fine-tuning entries (prompt injection)
@@ -170,10 +172,10 @@ ${absoluteLinks(doc.markdown)}
 `;
 }
 
-export async function llmsFullTxt(): Promise<string> {
+export async function llmsFullTxt(origin?: string): Promise<string> {
   const docs = await Promise.all(entries.map((e) => loadEntry(e.slug)));
   const parts = docs.filter((d): d is EntryDoc => d !== undefined).map(entryMarkdown);
-  return [overviewMarkdown(), ...parts].join("\n\n---\n\n");
+  return [overviewMarkdown(), ...parts, await dataMarkdown(origin)].join("\n\n---\n\n");
 }
 
 /** Machine-readable results. */
@@ -217,4 +219,5 @@ export function resultsJson() {
 export const PAGES = [
   { path: "/", updated: entries.reduce((d, e) => (e.updated > d ? e.updated : d), "2026-12-09") },
   ...entries.map((e) => ({ path: `/${e.slug}`, updated: e.updated })),
+  { path: "/data", updated: "2026-12-12" },
 ];

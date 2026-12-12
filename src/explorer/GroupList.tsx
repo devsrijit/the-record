@@ -18,7 +18,9 @@ export function GroupList({ bands, groupName, onGroup, onRandom, onOpenId }: Gro
   return (
     <section className="group-list" aria-labelledby="group-list-title">
       <h2 id="group-list-title">The same rows as a list</h2>
-      <p className="soft">Grouped by {groupName.toLowerCase()}. Choose a group to narrow the atlas to it.</p>
+      <p className="soft">
+        Grouped by {groupName.toLowerCase()}. Choose a group to narrow the atlas to it.
+      </p>
       <div className="group-list-bands">
         {bands.map((band) => (
           <div key={band.index.set} className="group-list-band">
@@ -32,7 +34,11 @@ export function GroupList({ bands, groupName, onGroup, onRandom, onOpenId }: Gro
                     {g.label}
                   </button>
                   <span className="num">{formatInt(g.rows.length)}</span>
-                  <button type="button" className="link soft" onClick={() => onRandom(g.rows, band.index.set)}>
+                  <button
+                    type="button"
+                    className="link soft"
+                    onClick={() => onRandom(g.rows, band.index.set)}
+                  >
                     Open a random row
                   </button>
                 </li>

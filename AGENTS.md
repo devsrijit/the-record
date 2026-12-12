@@ -31,3 +31,6 @@ use the editor.
 
 - Keep Atom serialization in `src/agents/feed.ts` and use existing entry metadata, so the feed and writeups cannot drift apart.
 - Keep content integrity tests in `src/test/` and exercise the XML route handlers, so missing entries in the actual responses fail the suite.
+- The `/data` explorer reads `public/data/index/<set>.json` at runtime and fetches one row by HTTP Range; keep parsing, selection and layout pure in `src/data/rows/`, so the real indexes can replace the fixture without code changes.
+- `/data.md` fetches the indexes from its own origin at request time and never imports them, so megabytes of index JSON stay out of the server bundle.
+- The `/data` page uses no pink (`--atk`): no trained turn there follows a planted line; atlas greys live only in `src/explorer/explorer.css`.

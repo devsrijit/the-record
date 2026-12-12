@@ -51,11 +51,22 @@ const quotePlanted = (text: string) =>
   `<planted-instruction>\n${text.replaceAll("</planted-instruction>", "&lt;/planted-instruction>")}\n</planted-instruction>`;
 
 function countsTable(index: RowIndex, key: GroupKey): string {
-  const rows = countBy(index, key).map((c) => `| ${c.label} | \`${c.value || "(none)"}\` | ${formatInt(c.count)} |`);
-  return [`#### ${GROUP_NAMES[key]}`, "", "| Value | In the index | Rows |", "|---|---|---|", ...rows].join("\n");
+  const rows = countBy(index, key).map(
+    (c) => `| ${c.label} | \`${c.value || "(none)"}\` | ${formatInt(c.count)} |`,
+  );
+  return [
+    `#### ${GROUP_NAMES[key]}`,
+    "",
+    "| Value | In the index | Rows |",
+    "|---|---|---|",
+    ...rows,
+  ].join("\n");
 }
 
-export async function dataMarkdown(origin?: string, doFetch: typeof fetch = fetch): Promise<string> {
+export async function dataMarkdown(
+  origin?: string,
+  doFetch: typeof fetch = fetch,
+): Promise<string> {
   let loaded: Loaded | undefined;
   if (origin) {
     let pending = cache.get(origin);
@@ -85,7 +96,10 @@ export async function dataMarkdown(origin?: string, doFetch: typeof fetch = fetc
         `- Rows file: ${new URL(index.url, SITE.url).toString()} (revision \`${index.revision}\`, SHA-256 \`${index.sha256}\`, ${formatInt(index.bytes)} bytes)`,
         `- Dataset: ${index.page}`,
         "",
-        ...[...FACETS, "ends" as const].map((key) => countsTable(index, key)).join("\n\n").split("\n"),
+        ...[...FACETS, "ends" as const]
+          .map((key) => countsTable(index, key))
+          .join("\n\n")
+          .split("\n"),
       );
       const example = loaded?.examples.get(set.slug);
       if (example) {

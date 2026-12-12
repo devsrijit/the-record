@@ -64,7 +64,15 @@ function fill(buf: Uint32Array, W: number, H: number, x: number, y: number, h: n
 }
 
 /** Writes a grey only where it is brighter than what is there: halos never dim a mark. */
-function lighten(buf: Uint32Array, W: number, H: number, x: number, y: number, h: number, v: number) {
+function lighten(
+  buf: Uint32Array,
+  W: number,
+  H: number,
+  x: number,
+  y: number,
+  h: number,
+  v: number,
+) {
   if (x < 0 || x >= W) return;
   for (let yy = Math.max(0, y); yy < Math.min(H, y + h); yy++) {
     const at = yy * W + x;

@@ -60,13 +60,17 @@ export async function fetchRowBytes(
     bytes = body.length > len ? body.subarray(0, len) : body;
   } else if (response.status === 200) {
     const body = new Uint8Array(await response.arrayBuffer());
-    if (body.length < off + len) throw new RowFetchError("The file is shorter than the index says.");
+    if (body.length < off + len)
+      throw new RowFetchError("The file is shorter than the index says.");
     bytes = body.subarray(off, off + len);
   } else {
     throw new RowFetchError(`The server answered ${response.status}.`, response.status);
   }
   if (bytes.length !== len) throw new RowFetchError("The server sent the wrong number of bytes.");
-  return { text: new TextDecoder("utf-8").decode(bytes).replace(/\r?\n$/, ""), status: response.status };
+  return {
+    text: new TextDecoder("utf-8").decode(bytes).replace(/\r?\n$/, ""),
+    status: response.status,
+  };
 }
 
 export function parseRow(text: string): Row {

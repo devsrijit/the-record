@@ -1,11 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-import {
-  fetchRowBytes,
-  offeredTools,
-  parseRow,
-  type Row,
-} from "@/data/rows/fetch-row";
+import { fetchRowBytes, offeredTools, parseRow, type Row } from "@/data/rows/fetch-row";
 import { FACETS, type RowIndex } from "@/data/rows/index-parse";
 import { aboutOf, labelOf } from "@/data/rows/selection";
 import { TRAINING_SETS } from "@/data/training-sets";
@@ -131,7 +126,11 @@ export function Reader(props: ReaderProps) {
                 <li key={facet}>
                   <span className="chip" tabIndex={about ? 0 : undefined} data-about={about}>
                     <span className="chip-facet">{facet}</span> {labelOf(facet, value)}
-                    {about && <span className="chip-about" role="tooltip">{about}</span>}
+                    {about && (
+                      <span className="chip-about" role="tooltip">
+                        {about}
+                      </span>
+                    )}
                   </span>
                 </li>
               );

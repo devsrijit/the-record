@@ -41,6 +41,9 @@ export function SiteHeader({ nav, controls }: SiteHeaderProps) {
             </a>
           ),
         )}
+        <Link to="/data" activeProps={{ "aria-current": "page" }}>
+          Data
+        </Link>
       </nav>
       <div className="header-end">
         {controls}

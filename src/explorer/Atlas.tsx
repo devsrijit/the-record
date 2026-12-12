@@ -112,7 +112,20 @@ export function Atlas({ layout, indexes, groupKey, open, onOpen, onGroup, onSet 
     const column = (p: Placed, j: number, x: number, y: number, alpha: number) => {
       const index = bySet[p.set[j] ?? 0];
       if (!index || alpha <= 0) return;
-      drawColumn(buf, W, H, layout, index, p.row[j] ?? 0, x, y, p.lineH[j] ?? 0, p.cap[j] ?? 1, alpha, palette);
+      drawColumn(
+        buf,
+        W,
+        H,
+        layout,
+        index,
+        p.row[j] ?? 0,
+        x,
+        y,
+        p.lineH[j] ?? 0,
+        p.cap[j] ?? 1,
+        alpha,
+        palette,
+      );
     };
 
     const frame = (elapsed: number) => {
@@ -180,9 +193,7 @@ export function Atlas({ layout, indexes, groupKey, open, onOpen, onGroup, onSet 
       const p = pending.current;
       if (!p) return;
       const hit = locate(p.x, p.y);
-      setHover((old) =>
-        old && hit && old.group === hit.group && old.k === hit.k ? old : hit,
-      );
+      setHover((old) => (old && hit && old.group === hit.group && old.k === hit.k ? old : hit));
     });
   };
   useEffect(() => () => cancelAnimationFrame(rafRef.current), []);
@@ -245,7 +256,11 @@ export function Atlas({ layout, indexes, groupKey, open, onOpen, onGroup, onSet 
               key={`${groupKey}:${band.set}:${g.value}`}
               type="button"
               className="atlas-group"
-              style={{ left: g.x / dpr, top: g.y / dpr - 22, maxWidth: layout.stacked ? undefined : g.w / dpr }}
+              style={{
+                left: g.x / dpr,
+                top: g.y / dpr - 22,
+                maxWidth: layout.stacked ? undefined : g.w / dpr,
+              }}
               onClick={() => onGroup(g.value)}
               title={`${labelOf(groupKey, g.value)}: show only these rows`}
             >
