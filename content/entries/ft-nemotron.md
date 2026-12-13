@@ -187,6 +187,7 @@ _If I started again,_ I'd probably have added one rule from day one - "read the 
 | Hugging Face | GPU jobs, storage, the model, the dataset                                                                                                                                    |
 | Lovable      | Hosts this site & its agent helped me build parts of it                                                                                                                      |
 | Modal        | GPU jobs for labels and benchmarks                                                                                                                                           |
+| NVIDIA Brev  | One H200 for the final checks of the adapter & the eval run from a clean checkout                                                                                            |
 | OpenAI API   | `gpt-6.2-sol` wrote most of the 11 new attack wordings used for evaluation (and text in the earlier set that this entry doesn't train on)                                    |
 | Mistral API  | Mistral models wrote the system messages, the scenarios of the two hard cases & the situations of the chain & no-call rows                                                   |
 | White Circle | A filter pass over the training targets of the first round (16 of 7,001 flagged, none were real faults). The targets I labelled again for the final set didn't get that pass |
