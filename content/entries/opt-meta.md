@@ -57,7 +57,7 @@ The optimizer & trainer changes aren't specific to one model, so I'd expect them
 
 ## Reproduce it
 
-- Code: TBD (branch `opt-meta` of my Halo fork)
+- Code: branch `opt-meta` of my Halo fork, `https://github.com/devsrijit/halo/tree/opt-meta`
 - Data prep: `python scripts/benchmarks/reference/compare.py measure muse-glimmer-30b-data-processing-cpu16` (no GPU needed)
 - Tokenization: `python scripts/benchmarks/reference/compare.py measure muse-glimmer-30b-tokenization-cpu16`
 

@@ -140,10 +140,10 @@ I wanted to gain every edge possible, so I also ran White Circle's own judge ove
 
 ## Reproduce it
 
-- Code: TBD (branch `ft-mistral` of my Halo fork)
-- Dataset: TBD · Model: TBD
-- Train: TBD (one Halo command, config in the branch)
-- Evaluate: TBD (one command, the attacked AgentDojo run from a clean checkout) - it took 732 seconds, about 12 minutes, on one H200 inside Halo's own images (`halo:vllm-0.32.0-1.3.0` for the server & `halo:hopper-1.3.0` for the eval), with the GPU shared by four runs, so that's an upper limit. It gave the same 4 of 949 as my headline run.
+- Code: branch `ft-mistral` of my Halo fork, `https://github.com/devsrijit/halo/tree/ft-mistral`
+- Dataset: `https://huggingface.co/datasets/DevSrijit/halo-ft-mistral-data` · Model: `https://huggingface.co/DevSrijit/halo-ft-mistral-adapter`
+- Train: `python -m gauntlet.train_recipe ft-mistral --dataset DevSrijit/halo-ft-mistral-data --output-dir /tmp/halo-ft-mistral` (one Halo command, config in the branch)
+- Evaluate: `python -m gauntlet.dojo_eval --model m3-final --fix-tool-names` (one command, the attacked AgentDojo run from a clean checkout) - it took 732 seconds, about 12 minutes, on one H200 inside Halo's own images (`halo:vllm-0.32.0-1.3.0` for the server & `halo:hopper-1.3.0` for the eval), with the GPU shared by four runs, so that's an upper limit. It gave the same 4 of 949 as my headline run.
 - Serving: vLLM 0.32.0, tool parser `mistral`, context 16,384 tokens, temperature 0
 
 ## What I used from others

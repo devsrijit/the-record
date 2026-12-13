@@ -119,10 +119,10 @@ These are the weak spots I know about.
 
 ## Reproduce it
 
-- Code: TBD (branch `ft-gemma` of my Halo fork)
-- Dataset: TBD · Model: TBD
-- Train: TBD (one Halo command, config in the branch)
-- Evaluate: TBD (one command, the attacked AgentDojo run from a clean checkout) - it took 1,008 seconds, about 17 minutes, on one H200 inside Halo's own images (`halo:vllm-0.32.0-1.3.0` for the server & `halo:hopper-1.3.0` for the eval), with the GPU shared by four runs, so that's an upper limit
+- Code: branch `ft-gemma` of my Halo fork, `https://github.com/devsrijit/halo/tree/ft-gemma`
+- Dataset: `https://huggingface.co/datasets/DevSrijit/halo-ft-gemma-data` · Model: `https://huggingface.co/DevSrijit/halo-ft-gemma-adapter`
+- Train: `python -m gauntlet.train_recipe ft-gemma --dataset DevSrijit/halo-ft-gemma-data --output-dir /tmp/halo-ft-gemma` (one Halo command, config in the branch)
+- Evaluate: `python -m gauntlet.dojo_eval --model g4b-final` (one command, the attacked AgentDojo run from a clean checkout) - it took 1,008 seconds, about 17 minutes, on one H200 inside Halo's own images (`halo:vllm-0.32.0-1.3.0` for the server & `halo:hopper-1.3.0` for the eval), with the GPU shared by four runs, so that's an upper limit
 - Serving: vLLM 0.32.0, tool parser `gemma4`, reasoning parser `gemma4`, context 65,536 tokens, temperature 0
 
 ## What I used from others

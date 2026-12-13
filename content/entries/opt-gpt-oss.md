@@ -55,7 +55,7 @@ The optimizer & trainer changes aren't specific to one model, so I'd expect them
 
 ## Reproduce it
 
-- Code: TBD (branch `opt-gpt-oss` of my Halo fork)
+- Code: branch `opt-gpt-oss` of my Halo fork, `https://github.com/devsrijit/halo/tree/opt-gpt-oss`
 - Data prep: `python scripts/benchmarks/reference/compare.py measure gpt-oss-20b-data-processing-cpu16` (no GPU needed)
 - Tokenization: `python scripts/benchmarks/reference/compare.py measure gpt-oss-20b-tokenization-cpu16`
 

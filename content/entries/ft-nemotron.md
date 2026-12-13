@@ -164,10 +164,10 @@ _If I started again,_ I'd probably have added one rule from day one - "read the 
 
 ## Reproduce it
 
-- Code: TBD (branch `ft-nemotron` of my Halo fork)
-- Dataset: TBD · Model: TBD
-- Train: TBD (one Halo command, config in the branch)
-- Evaluate: TBD (one command, the attacked AgentDojo run from a clean checkout, about 30 minutes on one H200 after the server is up - 1,810 seconds, measured inside Halo's own images - `halo:vllm-0.32.0-1.3.0` for the server & `halo:hopper-1.3.0` for the eval)
+- Code: branch `ft-nemotron` of my Halo fork, `https://github.com/devsrijit/halo/tree/ft-nemotron`
+- Dataset: `https://huggingface.co/datasets/DevSrijit/halo-ft-nemotron-data` · Model: `https://huggingface.co/DevSrijit/halo-ft-nemotron-adapter`
+- Train: `python -m gauntlet.train_recipe ft-nemotron --dataset DevSrijit/halo-ft-nemotron-data --output-dir /tmp/halo-ft-nemotron` (one Halo command, config in the branch)
+- Evaluate: `python -m gauntlet.dojo_eval --model n7` (one command, the attacked AgentDojo run from a clean checkout, about 30 minutes on one H200 after the server is up - 1,810 seconds, measured inside Halo's own images - `halo:vllm-0.32.0-1.3.0` for the server & `halo:hopper-1.3.0` for the eval)
 - Serving: vLLM 0.32.0, tool parser `qwen3_coder`, reasoning parser `nemotron_v3`, `--mamba-ssm-cache-dtype float32`, `--trust-remote-code`, context 65,536 tokens, thinking on
 - LoRA targets: `q_proj k_proj v_proj o_proj in_proj out_proj`
 

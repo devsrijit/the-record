@@ -55,7 +55,7 @@ The optimizer & trainer changes aren't specific to one model, so I'd expect them
 
 ## Reproduce it
 
-- Code: TBD (branch `opt-mistral` of my Halo fork)
+- Code: branch `opt-mistral` of my Halo fork, `https://github.com/devsrijit/halo/tree/opt-mistral`
 - Data prep: `python scripts/benchmarks/reference/compare.py measure mistral-small-4-data-processing-cpu16` (no GPU needed)
 - Tokenization: `python scripts/benchmarks/reference/compare.py measure mistral-small-4-tokenization-cpu16`
 
